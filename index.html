@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gaboot — Proyek gabut tapi serius</title>
+  <title>Gaboot — Interactive Typography &amp; Color Grading Studio</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts untuk Antarmuka & Template Tipografi -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400..700&family=Cinzel:wght@400..800&family=DM+Serif+Display:ital@0;1&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400..700&family=Cinzel:wght@400..800&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -20,1552 +20,1796 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            mono: ['Space Mono', 'monospace'],
+            mono: ['JetBrains Mono', 'monospace'],
           },
-          colors: {
-            studio: {
-              bg: '#0b0d10',
-              panel: '#12151a',
-              card: '#1a1e26',
-              border: '#262c38',
-              accent: '#10b981', // Emerald lembut
-              accentHover: '#059669',
-            }
-          }
-        }
-      }
+        },
+      },
     };
   </script>
 
   <style>
-    /* Styling kustom untuk scrollbar halus dan slider studio */
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { -webkit-tap-highlight-color: transparent; }
 
     body {
-      background-color: #0b0d10;
-      color: #f1f5f9;
+      background-color: #09090b;
+      color: #f4f4f5;
       font-family: 'Inter', sans-serif;
       overscroll-behavior-y: none;
     }
 
-    /* Custom Range Slider */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 5px;
       border-radius: 9999px;
-      background: #262c38;
+      background: #27272a;
       outline: none;
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #10b981;
-      border: 2px solid #0b0d10;
+      border: 2px solid #09090b;
       cursor: pointer;
       box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
-      transition: transform 0.12s ease;
     }
 
-    input[type="range"]::-webkit-slider-thumb:active {
-      transform: scale(1.15);
-    }
-
-    /* Hide scrollbar horizontal tabs */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Canvas Preview Shadow */
     #previewCanvas {
       max-height: 100%;
       max-width: 100%;
       width: auto;
       height: auto;
-      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.75);
       border-radius: 10px;
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.85);
       touch-action: none;
+      cursor: default;
     }
 
-    /* Tab Active Indicator */
     .tab-btn.active {
-      color: #10b981;
-      background-color: rgba(16, 185, 129, 0.1);
+      color: #34d399;
+      background-color: rgba(16, 185, 129, 0.12);
       border-color: rgba(16, 185, 129, 0.35);
     }
 
-    .preset-card.active, .template-card.active, .ratio-btn.active {
-      border-color: #10b981;
-      background-color: rgba(16, 185, 129, 0.1);
+    .active-card {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.12) !important;
     }
 
-    /* Toast notification animation */
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translate(-50%, 16px); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
-    .toast-show {
-      animation: fadeSlideUp 0.25s ease forwards;
-    }
+    .toast-anim { animation: toastIn 0.22s ease forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden bg-zinc-950 text-zinc-100">
 
-  <!-- HEADER -->
-  <header class="sticky top-0 z-30 bg-studio-bg/90 backdrop-blur-md border-b border-studio-border px-4 py-3 flex items-center justify-between shrink-0">
+  <!-- HEADER WITH CUSTOMIZABLE BRAND LOGO -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-2.5 flex items-center justify-between shrink-0">
     <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/30">
-        <span class="font-mono font-bold text-slate-950 text-sm">G.</span>
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-base font-bold tracking-tight text-white leading-none">Gaboot</h1>
-          <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-studio-card border border-studio-border text-emerald-400">IG Studio • PNG</span>
+      <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" />
+
+      <button type="button" id="logoUploadTrigger" title="Klik untuk ganti logo header" class="group relative flex items-center gap-2.5 rounded-lg p-1 -ml-1 hover:bg-zinc-900 transition">
+        <div id="defaultLogoWrap" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-zinc-950 shadow-lg shadow-emerald-950/40">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l1.5-2h7L17 7h2a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-extrabold tracking-tight text-white leading-none">GABOOT</span>
+              <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-emerald-400">Studio</span>
+            </div>
+            <p class="text-[10px] text-zinc-400 leading-tight mt-0.5">Proyek gabut tapi serius</p>
+          </div>
         </div>
-        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Proyek gabut tapi serius</p>
-      </div>
+
+        <img id="customLogoImg" alt="Custom Logo" class="hidden h-8 max-w-[140px] object-contain rounded" />
+
+        <span class="text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-700 px-1.5 py-0.5 rounded opacity-80 group-hover:opacity-100 group-hover:border-emerald-500/60 group-hover:text-emerald-300 transition">
+          Ubah
+        </span>
+      </button>
+
+      <button type="button" id="resetLogoBtn" class="hidden text-[10px] font-medium text-zinc-400 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/40 px-2 py-1 rounded-md transition">
+        Reset Logo
+      </button>
     </div>
 
-    <!-- Desktop Export Button -->
-    <button id="exportBtnTop" class="hidden sm:flex items-center gap-2 bg-studio-accent hover:bg-studio-accentHover text-slate-950 font-semibold text-xs px-4 py-2 rounded-lg transition active:scale-95 shadow-lg shadow-emerald-900/20">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-      </svg>
-      Download PNG
-    </button>
+    <div class="flex items-center gap-2">
+      <button type="button" id="addTextQuickBtn" class="hidden sm:flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 font-semibold text-xs px-3 py-2 rounded-lg transition active:scale-95">
+        + Teks
+      </button>
+      <button type="button" id="exportBtnTop" class="hidden sm:flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs px-3.5 py-2 rounded-lg transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        Download PNG (1080px)
+      </button>
+    </div>
   </header>
 
   <!-- MAIN WORKSPACE -->
   <main class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
 
-    <!-- LEFT / TOP: CANVAS PREVIEW AREA -->
-    <section class="relative flex-1 flex flex-col items-center justify-center bg-[#07090b] p-4 sm:p-6 lg:p-8 min-h-[46vh] max-h-[54vh] lg:max-h-full border-b lg:border-b-0 lg:border-r border-studio-border overflow-hidden">
-      <!-- Info Bar Atas Kanvas -->
-      <div class="absolute top-3 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
-        <div class="flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10 text-[10px] font-mono text-slate-300">
+    <!-- LIVE INTERACTIVE PREVIEW CANVAS AREA -->
+    <section class="relative flex-1 flex flex-col items-center justify-center bg-zinc-950 p-3 sm:p-5 min-h-[48vh] max-h-[58vh] lg:max-h-full border-b lg:border-b-0 lg:border-r border-zinc-800 overflow-hidden">
+      <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
+        <div class="flex items-center gap-1.5 bg-zinc-900/85 backdrop-blur px-2.5 py-1 rounded-full border border-zinc-800 text-[10px] font-mono text-zinc-300">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span id="canvasResLabel">1080 × 1920 px</span>
         </div>
-        <button id="quickResetBtn" class="pointer-events-auto bg-black/50 hover:bg-black/75 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10 text-[10px] font-medium text-slate-300 transition active:scale-95">
-          Reset
+
+        <div class="pointer-events-auto flex items-center gap-1.5">
+          <button type="button" id="deselectBtn" class="hidden bg-zinc-900/85 hover:bg-zinc-800 backdrop-blur px-2.5 py-1 rounded-full border border-zinc-700 text-[10px] font-medium text-zinc-200 transition">
+            Selesai Edit
+          </button>
+          <button type="button" id="quickResetBtn" class="bg-zinc-900/85 hover:bg-zinc-800 backdrop-blur px-2.5 py-1 rounded-full border border-zinc-800 text-[10px] font-medium text-zinc-300 transition active:scale-95">
+            Reset Foto
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-full flex items-center justify-center pt-7 pb-1">
+        <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+      </div>
+
+      <!-- Quick Action Bar beneath canvas -->
+      <div class="flex items-center gap-1.5 mt-1.5 flex-wrap justify-center">
+        <button type="button" id="addTextCanvasBtn" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-emerald-400 transition active:scale-95">
+          + Tambah Teks
+        </button>
+        <input type="file" id="stickerLogoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" />
+        <label for="stickerLogoInput" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-sky-400 cursor-pointer transition active:scale-95">
+          + Tambah Logo
+        </label>
+        <button type="button" id="deleteLayerCanvasBtn" class="hidden text-[11px] font-medium px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 transition active:scale-95">
+          Hapus Layer
         </button>
       </div>
-
-      <!-- Canvas Wrapper -->
-      <div class="w-full h-full flex items-center justify-center pt-5 pb-1">
-        <canvas id="previewCanvas"></canvas>
-      </div>
-
-      <!-- Petunjuk Drag -->
-      <p class="hidden sm:block text-[10px] text-slate-500 mt-2">
-        Tips: Geser foto langsung di atas kanvas atau gunakan slider di panel Foto
-      </p>
     </section>
 
-    <!-- RIGHT / BOTTOM: CONTROLS PANEL -->
-    <aside class="w-full lg:w-[420px] xl:w-[450px] bg-studio-panel flex flex-col lg:h-full shrink-0">
+    <!-- CONTROLS SIDEBAR -->
+    <aside class="w-full lg:w-[420px] xl:w-[450px] bg-zinc-900 flex flex-col lg:h-full shrink-0">
 
-      <!-- Ratio Selector Bar -->
-      <div class="px-4 pt-3 pb-2 border-b border-studio-border flex items-center gap-2 shrink-0">
-        <span class="text-[11px] font-medium text-slate-400 mr-1 shrink-0">Rasio:</span>
+      <!-- Aspect Ratio Selector -->
+      <div class="px-4 py-2.5 border-b border-zinc-800 flex items-center gap-2 shrink-0">
+        <span class="text-[11px] font-medium text-zinc-400 shrink-0">Rasio:</span>
         <div class="grid grid-cols-3 gap-1.5 flex-1">
-          <button data-ratio="story" class="ratio-btn active text-[11px] font-medium py-1.5 px-2 rounded-lg border border-studio-border bg-studio-card text-slate-200 transition active:scale-95">
+          <button type="button" data-ratio="story" class="ratio-btn active-card text-[11px] font-medium py-1.5 px-2 rounded-lg border border-zinc-800 bg-zinc-950/60 text-zinc-200 transition">
             Story 9:16
           </button>
-          <button data-ratio="portrait" class="ratio-btn text-[11px] font-medium py-1.5 px-2 rounded-lg border border-studio-border bg-studio-card text-slate-200 transition active:scale-95">
+          <button type="button" data-ratio="portrait" class="ratio-btn text-[11px] font-medium py-1.5 px-2 rounded-lg border border-zinc-800 bg-zinc-950/60 text-zinc-200 transition">
             Feed 4:5
           </button>
-          <button data-ratio="square" class="ratio-btn text-[11px] font-medium py-1.5 px-2 rounded-lg border border-studio-border bg-studio-card text-slate-200 transition active:scale-95">
+          <button type="button" data-ratio="square" class="ratio-btn text-[11px] font-medium py-1.5 px-2 rounded-lg border border-zinc-800 bg-zinc-950/60 text-zinc-200 transition">
             Square 1:1
           </button>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="px-4 py-2.5 border-b border-studio-border grid grid-cols-4 gap-1.5 shrink-0">
-        <button data-tab="foto" class="tab-btn active flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
+      <!-- Tab Navigation -->
+      <nav class="px-4 py-2 border-b border-zinc-800 grid grid-cols-4 gap-1.5 shrink-0">
+        <button type="button" data-tab="foto" class="tab-btn active flex flex-col items-center gap-1 py-2 rounded-lg border border-transparent text-zinc-400 hover:text-zinc-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span class="text-[11px] font-medium">Foto</span>
         </button>
 
-        <button data-tab="preset" class="tab-btn flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-          </svg>
-          <span class="text-[11px] font-medium">Preset</span>
-        </button>
-
-        <button data-tab="template" class="tab-btn flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
-          </svg>
+        <button type="button" data-tab="template" class="tab-btn flex flex-col items-center gap-1 py-2 rounded-lg border border-transparent text-zinc-400 hover:text-zinc-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
           <span class="text-[11px] font-medium">Template</span>
         </button>
 
-        <button data-tab="teks" class="tab-btn flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
-          </svg>
-          <span class="text-[11px] font-medium">Teks</span>
+        <button type="button" data-tab="layer" class="tab-btn flex flex-col items-center gap-1 py-2 rounded-lg border border-transparent text-zinc-400 hover:text-zinc-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span class="text-[11px] font-medium">Layer</span>
+        </button>
+
+        <button type="button" data-tab="preset" class="tab-btn flex flex-col items-center gap-1 py-2 rounded-lg border border-transparent text-zinc-400 hover:text-zinc-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          <span class="text-[11px] font-medium">Preset</span>
         </button>
       </nav>
 
-      <!-- Tab Content Area -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+      <!-- Tab Panels Container -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
 
-        <!-- TAB 1: FOTO -->
+        <!-- TAB 1: FOTO & FRAMING -->
         <div id="tab-foto" class="tab-panel space-y-4">
           <input type="file" id="imageInput" accept="image/*" class="hidden" />
-          <label for="imageInput" class="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-studio-border hover:border-emerald-500/60 bg-studio-card/60 hover:bg-studio-card cursor-pointer transition">
+          <label for="imageInput" class="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-zinc-700 hover:border-emerald-500/60 bg-zinc-950/50 hover:bg-zinc-950 cursor-pointer transition">
             <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             </div>
             <div class="text-center">
-              <p class="text-xs font-semibold text-white">Upload Foto dari Perangkat</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, WebP • Aman, diproses lokal di HP/PC</p>
+              <p class="text-xs font-semibold text-white">Upload Foto Latar</p>
+              <p class="text-[11px] text-zinc-400 mt-0.5">JPG, PNG, WebP • 100% lokal di browser</p>
             </div>
           </label>
 
-          <!-- Zoom & Posisi -->
-          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-4">
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-4 space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Posisi & Zoom Foto</h3>
-              <button id="centerImgBtn" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium">Pusatkan</button>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Framing &amp; Zoom Foto</h3>
+              <button type="button" id="centerImgBtn" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300">Reset</button>
             </div>
 
             <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Zoom (Scale)</span>
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Zoom (bisa scroll mouse di kanvas)</span>
                 <span id="val-scale" class="font-mono text-emerald-400">100%</span>
               </div>
-              <input type="range" id="ctrl-scale" min="100" max="260" value="100" />
+              <input type="range" id="ctrl-scale" min="100" max="300" value="100" />
             </div>
 
             <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Geser Horizontal (X)</span>
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Geser Horizontal (Pan X)</span>
                 <span id="val-posX" class="font-mono text-emerald-400">0</span>
               </div>
               <input type="range" id="ctrl-posX" min="-100" max="100" value="0" />
             </div>
 
             <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Geser Vertikal (Y)</span>
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Geser Vertikal (Pan Y)</span>
                 <span id="val-posY" class="font-mono text-emerald-400">0</span>
               </div>
               <input type="range" id="ctrl-posY" min="-100" max="100" value="0" />
             </div>
           </div>
 
-          <!-- Overlay Gelap cepat -->
-          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-1.5">
-            <div class="flex justify-between text-[11px] text-slate-300">
-              <span class="font-medium">Overlay Gelap (Keterbacaan Teks)</span>
-              <span id="val-overlay" class="font-mono text-emerald-400">25%</span>
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-4 space-y-1.5">
+            <div class="flex justify-between text-[11px] text-zinc-300">
+              <span>Overlay Gelap (Keterbacaan Teks)</span>
+              <span id="val-overlayPhoto" class="font-mono text-emerald-400">25%</span>
             </div>
-            <input type="range" id="ctrl-overlay" min="0" max="70" value="25" />
+            <input type="range" id="ctrl-overlayPhoto" min="0" max="85" value="25" />
+          </div>
+
+          <p class="text-[11px] text-zinc-500 leading-relaxed">
+            Tips: Klik di area kosong foto untuk menggeser latar belakang. Klik teks atau logo untuk memindah, mengubah ukuran lewat sudut kotak, atau mengedit isinya.
+          </p>
+        </div>
+
+        <!-- TAB 2: 12 TYPOGRAPHY TEMPLATES -->
+        <div id="tab-template" class="tab-panel hidden space-y-3">
+          <p class="text-[11px] text-zinc-400">Pilih 1 dari 12 tata letak tipografi. Layer logo/stiker yang sudah kamu tambahkan tidak akan terhapus.</p>
+          <div class="grid grid-cols-2 gap-2" id="templateGrid"></div>
+        </div>
+
+        <!-- TAB 3: LAYERS, TEXT, LOGO & FONT CONTROLS -->
+        <div id="tab-layer" class="tab-panel hidden space-y-4">
+          <!-- Layer List -->
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Daftar Layer</h3>
+              <div class="flex gap-1.5">
+                <button type="button" id="addTextPanelBtn" class="text-[10px] font-semibold px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition">
+                  + Teks
+                </button>
+                <label for="stickerLogoInput" class="text-[10px] font-semibold px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 cursor-pointer transition">
+                  + Logo
+                </label>
+              </div>
+            </div>
+            <div id="layerList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- No Selection Notice -->
+          <div id="noLayerSelectedBox" class="bg-zinc-950/60 border border-dashed border-zinc-800 rounded-xl p-4 text-center text-xs text-zinc-400">
+            Tap teks/logo di kanvas atau pilih dari daftar layer di atas untuk mulai mengedit.
+          </div>
+
+          <!-- Selected TEXT Layer Controls -->
+          <div id="textLayerControls" class="hidden bg-zinc-950/60 border border-zinc-800 rounded-xl p-3.5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Edit Layer Teks</h3>
+              <button type="button" id="deleteTextLayerBtn" class="text-[11px] font-medium text-rose-400 hover:text-rose-300">Hapus</button>
+            </div>
+
+            <div>
+              <label for="layerTextInput" class="block text-[11px] font-medium text-zinc-300 mb-1">Isi Teks</label>
+              <textarea id="layerTextInput" rows="3" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-align="left" class="align-btn py-1.5 rounded-lg border border-zinc-800 bg-zinc-900 text-[11px] font-medium text-zinc-300 transition">Kiri</button>
+              <button type="button" data-align="center" class="align-btn py-1.5 rounded-lg border border-zinc-800 bg-zinc-900 text-[11px] font-medium text-zinc-300 transition">Tengah</button>
+              <button type="button" data-align="right" class="align-btn py-1.5 rounded-lg border border-zinc-800 bg-zinc-900 text-[11px] font-medium text-zinc-300 transition">Kanan</button>
+            </div>
+
+            <div>
+              <label for="layerFontSelect" class="block text-[11px] font-medium text-zinc-300 mb-1">Font</label>
+              <select id="layerFontSelect" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="Playfair Display">Playfair Display</option>
+                <option value="Lora">Lora</option>
+                <option value="Inter">Inter</option>
+                <option value="Space Grotesk">Space Grotesk</option>
+                <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                <option value="Cinzel">Cinzel</option>
+                <option value="Syne">Syne</option>
+                <option value="Caveat">Caveat</option>
+                <option value="Bebas Neue">Bebas Neue</option>
+                <option value="DM Serif Display">DM Serif Display</option>
+                <option value="JetBrains Mono">JetBrains Mono</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Ukuran Font</span>
+                <span id="val-layerSize" class="font-mono text-emerald-400">56px</span>
+              </div>
+              <input type="range" id="ctrl-layerSize" min="16" max="160" value="56" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Jarak Huruf (Letter Spacing)</span>
+                <span id="val-layerSpacing" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-layerSpacing" min="-4" max="24" value="0" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Opasitas</span>
+                <span id="val-layerOpacity" class="font-mono text-emerald-400">100%</span>
+              </div>
+              <input type="range" id="ctrl-layerOpacity" min="10" max="100" value="100" />
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
+              <div class="flex items-center gap-2">
+                <input type="color" id="layerColorInput" value="#ffffff" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0 p-0" />
+                <span id="layerColorHex" class="text-[11px] font-mono text-zinc-400">#ffffff</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+                  <input type="checkbox" id="layerItalicCheck" class="accent-emerald-500" /> Italic
+                </label>
+                <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+                  <input type="checkbox" id="layerShadowCheck" class="accent-emerald-500" /> Shadow
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected LOGO Layer Controls -->
+          <div id="logoLayerControls" class="hidden bg-zinc-950/60 border border-zinc-800 rounded-xl p-3.5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400">Edit Layer Logo</h3>
+              <button type="button" id="deleteLogoLayerBtn" class="text-[11px] font-medium text-rose-400 hover:text-rose-300">Hapus</button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Ukuran Logo</span>
+                <span id="val-logoWidth" class="font-mono text-sky-400">200px</span>
+              </div>
+              <input type="range" id="ctrl-logoWidth" min="48" max="760" value="200" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300">
+                <span>Opasitas Logo</span>
+                <span id="val-logoOpacity" class="font-mono text-sky-400">90%</span>
+              </div>
+              <input type="range" id="ctrl-logoOpacity" min="10" max="100" value="90" />
+            </div>
+          </div>
+
+          <!-- Custom Font Upload -->
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Upload Font Kustom</h3>
+              <span class="text-[10px] font-mono text-zinc-500">.ttf .otf .woff .woff2</span>
+            </div>
+            <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+            <label for="customFontInput" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-dashed border-zinc-700 hover:border-emerald-500/60 bg-zinc-900/70 cursor-pointer text-xs font-medium text-emerald-400 transition">
+              + Pilih File Font
+            </label>
+            <div id="customFontList" class="space-y-1.5"></div>
           </div>
         </div>
 
-        <!-- TAB 2: PRESET COLOR GRADING -->
+        <!-- TAB 4: PRESETS & COLOR GRADING -->
         <div id="tab-preset" class="tab-panel hidden space-y-4">
           <div>
-            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2.5">Preset ala Lightroom</h3>
-            <div class="grid grid-cols-2 gap-2" id="presetGrid">
-              <button data-preset="original" class="preset-card active text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-slate-300 to-slate-500"></span>
-                  <span class="text-xs font-semibold text-white">Original</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Tanpa filter warna</p>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">Preset Warna (Built-in)</h3>
+            <div class="grid grid-cols-2 gap-2" id="builtinPresetGrid">
+              <button type="button" data-preset="original" class="preset-card active-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 transition">
+                <span class="text-xs font-semibold text-white block">Original</span>
+                <span class="text-[10px] text-zinc-400">Tanpa filter</span>
               </button>
-
-              <button data-preset="portra" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-amber-300 to-rose-200"></span>
-                  <span class="text-xs font-semibold text-white">Kodak Portra 400</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Hangat, lembut, faded</p>
+              <button type="button" data-preset="portra" class="preset-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 transition">
+                <span class="text-xs font-semibold text-white block">Kodak Portra 400</span>
+                <span class="text-[10px] text-zinc-400">Warm &amp; lembut</span>
               </button>
-
-              <button data-preset="chrome" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-slate-500 to-amber-700"></span>
-                  <span class="text-xs font-semibold text-white">Classic Chrome</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Muted, kontras tegas</p>
+              <button type="button" data-preset="chrome" class="preset-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 transition">
+                <span class="text-xs font-semibold text-white block">Classic Chrome</span>
+                <span class="text-[10px] text-zinc-400">Muted, kontras</span>
               </button>
-
-              <button data-preset="teal" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-teal-700 to-cyan-300"></span>
-                  <span class="text-xs font-semibold text-white">Vintage Teal</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Shadow teal sinematik</p>
+              <button type="button" data-preset="teal" class="preset-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 transition">
+                <span class="text-xs font-semibold text-white block">Vintage Teal</span>
+                <span class="text-[10px] text-zinc-400">Sinematik dingin</span>
               </button>
-
-              <button data-preset="analog70" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-yellow-600 to-orange-300"></span>
-                  <span class="text-xs font-semibold text-white">70s Analog</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Nostalgia kekuningan</p>
+              <button type="button" data-preset="analog70" class="preset-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 transition">
+                <span class="text-xs font-semibold text-white block">70s Analog</span>
+                <span class="text-[10px] text-zinc-400">Nostalgia faded</span>
               </button>
-
-              <button data-preset="bw" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-neutral-900 to-neutral-300 border border-white/20"></span>
-                  <span class="text-xs font-semibold text-white">B&amp;W Moody</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Hitam putih kontras</p>
+              <button type="button" data-preset="bw" class="preset-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 transition">
+                <span class="text-xs font-semibold text-white block">B&amp;W Moody</span>
+                <span class="text-[10px] text-zinc-400">Hitam putih tegas</span>
               </button>
             </div>
-            <!-- Container untuk Custom Preset yang disimpan user -->
             <div id="customPresetGrid" class="grid grid-cols-2 gap-2 mt-2"></div>
           </div>
 
-          <!-- Fine-tune Tone & Film Effects -->
-          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-4">
-            <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Penyesuaian Cepat</h3>
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-4 space-y-3.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Fine-Tune Tone</h3>
 
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Exposure / Kecerahan</span>
-                <span id="val-exposure" class="font-mono text-emerald-400">0</span>
-              </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Exposure</span><span id="val-exposure" class="font-mono text-emerald-400">0</span></div>
               <input type="range" id="ctrl-exposure" min="-40" max="40" value="0" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Contrast / Kontras</span>
-                <span id="val-contrast" class="font-mono text-emerald-400">0</span>
-              </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Contrast</span><span id="val-contrast" class="font-mono text-emerald-400">0</span></div>
               <input type="range" id="ctrl-contrast" min="-40" max="40" value="0" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Saturation / Saturasi</span>
-                <span id="val-saturation" class="font-mono text-emerald-400">0</span>
-              </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Saturation</span><span id="val-saturation" class="font-mono text-emerald-400">0</span></div>
               <input type="range" id="ctrl-saturation" min="-100" max="100" value="0" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Warmth (Hangat / Dingin)</span>
-                <span id="val-warmth" class="font-mono text-emerald-400">0</span>
-              </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Warmth</span><span id="val-warmth" class="font-mono text-emerald-400">0</span></div>
               <input type="range" id="ctrl-warmth" min="-40" max="40" value="0" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Fade (Bayangan Abu)</span>
-                <span id="val-fade" class="font-mono text-emerald-400">0%</span>
-              </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Fade</span><span id="val-fade" class="font-mono text-emerald-400">0%</span></div>
               <input type="range" id="ctrl-fade" min="0" max="40" value="0" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Overlay Gelap</span>
-                <span id="val-overlay2" class="font-mono text-emerald-400">25%</span>
-              </div>
-              <input type="range" id="ctrl-overlay2" min="0" max="70" value="25" />
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Film Grain</span><span id="val-grain" class="font-mono text-emerald-400">10%</span></div>
+              <input type="range" id="ctrl-grain" min="0" max="50" value="10" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Grain / Bintik Film</span>
-                <span id="val-grain" class="font-mono text-emerald-400">12%</span>
-              </div>
-              <input type="range" id="ctrl-grain" min="0" max="50" value="12" />
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Vignette</span><span id="val-vignette" class="font-mono text-emerald-400">20%</span></div>
+              <input type="range" id="ctrl-vignette" min="0" max="70" value="20" />
             </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Vignette</span>
-                <span id="val-vignette" class="font-mono text-emerald-400">25%</span>
-              </div>
-              <input type="range" id="ctrl-vignette" min="0" max="70" value="25" />
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-300"><span>Dark Overlay</span><span id="val-overlayPreset" class="font-mono text-emerald-400">25%</span></div>
+              <input type="range" id="ctrl-overlayPreset" min="0" max="85" value="25" />
             </div>
           </div>
 
-          <!-- CUSTOM PRESET CREATOR & JSON BACKUP -->
-          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Simpan Preset Kustom</h3>
-              <span class="text-[10px] font-mono text-emerald-400">localStorage</span>
-            </div>
+          <!-- Custom Preset Creator & Backup -->
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-xl p-4 space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Simpan Preset Kustom</h3>
             <div class="flex gap-2">
-              <input type="text" id="customPresetName" placeholder="Nama preset (cth: Senja Jogja)" class="flex-1 bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
-              <button id="savePresetBtn" class="bg-studio-accent hover:bg-studio-accentHover text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg transition active:scale-95 shrink-0">
-                Simpan Preset
+              <input type="text" id="customPresetName" placeholder="Nama preset..." class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+              <button type="button" id="savePresetBtn" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs px-3 py-2 rounded-lg transition active:scale-95 shrink-0">
+                Simpan
               </button>
             </div>
-            <div class="flex items-center gap-2 pt-2 border-t border-studio-border">
-              <button id="exportPresetsBtn" class="flex-1 text-[11px] font-medium py-1.5 px-2.5 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border text-slate-300 transition active:scale-95">
+            <div class="flex gap-2 pt-2 border-t border-zinc-800">
+              <button type="button" id="exportPresetsBtn" class="flex-1 text-[11px] font-medium py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 transition">
                 Export JSON
               </button>
               <input type="file" id="importPresetsInput" accept=".json,application/json" class="hidden" />
-              <label for="importPresetsInput" class="flex-1 text-center text-[11px] font-medium py-1.5 px-2.5 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border text-slate-300 cursor-pointer transition active:scale-95">
+              <label for="importPresetsInput" class="flex-1 text-center text-[11px] font-medium py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 cursor-pointer transition">
                 Import JSON
               </label>
             </div>
           </div>
         </div>
 
-        <!-- TAB 3: TEMPLATE TIPOGRAFI -->
-        <div id="tab-template" class="tab-panel hidden space-y-3">
-          <p class="text-[11px] text-slate-400">Pilih tata letak otomatis. Posisi, font, dan proporsi sudah dikunci rapi.</p>
-          <div class="grid grid-cols-2 gap-2.5" id="templateGrid">
-            <button data-template="editorial" class="template-card active text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-center justify-center p-1">
-                <span class="text-[6px] tracking-[0.2em] text-slate-400 uppercase">HEADER</span>
-                <span class="text-[11px] italic text-white leading-tight" style="font-family: 'Playfair Display', serif;">“Quote Tengah”</span>
-                <span class="w-4 h-[1px] bg-white/40 mt-1"></span>
-              </div>
-              <span class="text-xs font-semibold text-white block">Minimalist Editorial</span>
-              <span class="text-[10px] text-slate-400">Estetik majalah klasik</span>
-            </button>
-
-            <button data-template="cinematic" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-center justify-end pb-2 px-2">
-                <span class="text-[8px] font-medium text-amber-200 text-center leading-tight drop-shadow">“Seperti potongan film.”</span>
-              </div>
-              <span class="text-xs font-semibold text-white block">Cinematic Subtitle</span>
-              <span class="text-[10px] text-slate-400">Gaya teks film layar lebar</span>
-            </button>
-
-            <button data-template="poetic" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-center justify-start pt-2 px-2">
-                <span class="text-[9px] text-white text-center leading-tight" style="font-family: 'Instrument Serif', serif;">Puisi tenang di ruang atas</span>
-                <span class="text-[6px] text-slate-400 mt-0.5">— penulis</span>
-              </div>
-              <span class="text-xs font-semibold text-white block">Poetic Reflection</span>
-              <span class="text-[10px] text-slate-400">Elegan & reflektif</span>
-            </button>
-
-            <button data-template="magazine" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-start justify-end p-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-tight text-white leading-none" style="font-family: 'Syne', sans-serif;">BOLD</span>
-                <span class="text-[6px] text-slate-300 mt-0.5">Edisi khusus akhir pekan</span>
-              </div>
-              <span class="text-xs font-semibold text-white block">Bold Magazine</span>
-              <span class="text-[10px] text-slate-400">Gaya cover poster besar</span>
-            </button>
-
-            <button data-template="polaroid" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
-              <div class="h-14 rounded-lg bg-stone-200 p-1.5 flex flex-col justify-between mb-2">
-                <div class="flex-1 bg-slate-800 rounded-[2px]"></div>
-                <div class="h-2.5 flex items-center justify-center">
-                  <span class="text-[6px] italic text-slate-800">memo analog 2026</span>
-                </div>
-              </div>
-              <span class="text-xs font-semibold text-white block">Retro Polaroid</span>
-              <span class="text-[10px] text-slate-400">Frame putih foto analog</span>
-          <!-- Pilihan Warna Teks & Kustomisasi Font -->
-          <div class="bg-studio-card rounded-xl p-3.5 border border-studio-border space-y-3.5">
-            <!-- Font Teks Utama -->
-            <div>
-              <label for="font-main-select" class="block text-[11px] font-medium text-slate-300 mb-1.5">Font Teks Utama</label>
-              <select id="font-main-select" class="w-full bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer">
-                <option value="default" style="font-family: 'Inter', sans-serif;">Ikut Template (Default)</option>
-                <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter — Clean Sans</option>
-                <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">Playfair Display — Classic Serif</option>
-                <option value="Lora" style="font-family: 'Lora', serif;">Lora — Editorial Serif</option>
-                <option value="Space Grotesk" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk — Modern Tech</option>
-                <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans — Geometric</option>
-                <option value="Cinzel" style="font-family: 'Cinzel', serif;">Cinzel — Elegant Display</option>
-                <option value="Syne" style="font-family: 'Syne', sans-serif;">Syne — Bold Artistic</option>
-                <option value="Caveat" style="font-family: 'Caveat', cursive;">Caveat — Handwriting</option>
-                <option value="Bebas Neue" style="font-family: 'Bebas Neue', sans-serif;">Bebas Neue — Condensed Poster</option>
-                <option value="DM Serif Display" style="font-family: 'DM Serif Display', serif;">DM Serif Display — Magazine</option>
-                <option value="JetBrains Mono" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono — Monospace</option>
-              </select>
-            </div>
-
-            <!-- Font Subteks -->
-            <div>
-              <label for="font-sub-select" class="block text-[11px] font-medium text-slate-300 mb-1.5">Font Subteks</label>
-              <select id="font-sub-select" class="w-full bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer">
-                <option value="default" style="font-family: 'Inter', sans-serif;">Ikut Template (Default)</option>
-                <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter — Clean Sans</option>
-                <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">Playfair Display — Classic Serif</option>
-                <option value="Lora" style="font-family: 'Lora', serif;">Lora — Editorial Serif</option>
-                <option value="Space Grotesk" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk — Modern Tech</option>
-                <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans — Geometric</option>
-                <option value="Cinzel" style="font-family: 'Cinzel', serif;">Cinzel — Elegant Display</option>
-                <option value="Syne" style="font-family: 'Syne', sans-serif;">Syne — Bold Artistic</option>
-                <option value="Caveat" style="font-family: 'Caveat', cursive;">Caveat — Handwriting</option>
-                <option value="Bebas Neue" style="font-family: 'Bebas Neue', sans-serif;">Bebas Neue — Condensed Poster</option>
-                <option value="DM Serif Display" style="font-family: 'DM Serif Display', serif;">DM Serif Display — Magazine</option>
-                <option value="JetBrains Mono" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono — Monospace</option>
-              </select>
-            </div>
-
-            <!-- Slider Ukuran Teks Utama (50% - 150%) -->
-            <div class="pt-2 border-t border-studio-border space-y-1.5">
-              <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Ukuran Teks Utama</span>
-                <span id="val-fontScale" class="font-mono text-emerald-400">100%</span>
-              </div>
-              <input type="range" id="ctrl-fontScale" min="50" max="150" value="100" />
-            </div>
-
-            <!-- Pilihan Warna Teks -->
-            <div class="flex items-center justify-between pt-2 border-t border-studio-border">
-              <span class="text-[11px] font-medium text-slate-300">Warna Teks</span>
-              <div class="flex items-center gap-2" id="textColorPicker">
-                <button data-color="#ffffff" title="Putih" class="color-dot active w-6 h-6 rounded-full bg-white ring-2 ring-emerald-500 ring-offset-2 ring-offset-studio-card transition"></button>
-                <button data-color="#f3ead8" title="Krem Analog" class="color-dot w-6 h-6 rounded-full bg-[#f3ead8] border border-white/20 transition"></button>
-                <button data-color="#141414" title="Hitam" class="color-dot w-6 h-6 rounded-full bg-[#141414] border border-white/30 transition"></button>
-                <button data-color="#f7d87c" title="Gold / Kuning" class="color-dot w-6 h-6 rounded-full bg-[#f7d87c] border border-white/20 transition"></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- CUSTOM FONT UPLOAD -->
-          <div class="bg-studio-card rounded-xl p-3.5 border border-studio-border space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Upload Font Kustom</h3>
-              <span class="text-[10px] font-mono text-slate-400">.ttf .otf .woff .woff2</span>
-            </div>
-            <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
-            <label for="customFontInput" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-dashed border-studio-border hover:border-emerald-500/60 bg-studio-panel/60 hover:bg-studio-panel cursor-pointer transition text-xs font-medium text-emerald-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4" />
-              </svg>
-              Pilih File Font dari Perangkat
-            </label>
-            <div id="customFontList" class="space-y-1.5"></div>
-          </div>
-        </div>
-
       </div>
 
-      <!-- Sticky Bottom Export Button (Mobile & Desktop) -->
-      <div class="p-4 border-t border-studio-border bg-studio-bg/95 backdrop-blur-md shrink-0">
-        <button id="exportBtn" class="w-full flex items-center justify-center gap-2 bg-studio-accent hover:bg-studio-accentHover text-slate-950 font-bold text-sm py-3 rounded-xl transition active:scale-[0.98] shadow-lg shadow-emerald-900/30">
+      <!-- Sticky Bottom Export Button -->
+      <div class="p-3.5 border-t border-zinc-800 bg-zinc-950/95 shrink-0">
+        <button type="button" id="exportBtn" class="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm py-3 rounded-xl transition active:scale-[0.98] shadow-lg shadow-emerald-950/40">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
           </svg>
-          Download PNG (Siap Upload)
+          Download PNG (1080px)
         </button>
       </div>
     </aside>
   </main>
 
-  <!-- Subtle Responsive Footer -->
-  <footer class="bg-studio-bg border-t border-studio-border px-4 py-2.5 text-center shrink-0">
-    <p class="text-[11px] font-mono text-slate-500 tracking-wide">
-      2026 © <span class="text-slate-400">kopitalis.web.id</span>
-    </p>
+  <!-- FOOTER -->
+  <footer class="bg-zinc-950 border-t border-zinc-800 px-4 py-2 text-center shrink-0">
+    <p class="text-[11px] font-mono text-zinc-500">2026 © kopitalis.web.id</p>
   </footer>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900/95 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-2xl">
-    Gambar berhasil diunduh!
-  </div>
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-zinc-900 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-2xl"></div>
 
   <script>
-    /**
-     * GABOOT - IG Typography & Color Grading Studio
-     * Berjalan 100% di sisi client menggunakan HTML5 Canvas API.
-     */
-    const RATIOS = {
-      story: { w: 1080, h: 1920, label: '1080 × 1920 px' },
-      portrait: { w: 1080, h: 1350, label: '1080 × 1350 px' },
-      square: { w: 1080, h: 1080, label: '1080 × 1080 px' },
-    };
+    (function () {
+      'use strict';
 
-    // State aplikasi
-    const state = {
-      ratio: 'story',
-      preset: 'original',
-      template: 'editorial',
-      scale: 1,
-      posX: 0, // -100 s/d 100
-      posY: 0, // -100 s/d 100
-      exposure: 0, // -40 s/d 40
-      contrast: 0, // -40 s/d 40
-      saturation: 0, // -100 s/d 100
-      warmth: 0, // -40 s/d 40
-      fade: 0, // 0 s/d 40
-      overlay: 25, // 0 s/d 70
-      grain: 12, // 0 s/d 50
-      vignette: 25, // 0 s/d 70
-      textColor: '#ffffff',
-      fontScale: 1,
-      mainFont: 'default',
-      subFont: 'default',
-      header: 'DAILY REFLECTIONS • 01',
-      main: 'Ada ketenangan yang hanya bisa ditemukan saat kita berhenti terburu-buru.',
-      sub: '— Jeda sejenak, nikmati perjalanan.',
-      footer: '@gaboot.studio • Des 2026',
-    };
+      const RATIOS = {
+        story: { w: 1080, h: 1920, label: '1080 × 1920 px' },
+        portrait: { w: 1080, h: 1350, label: '1080 × 1350 px' },
+        square: { w: 1080, h: 1080, label: '1080 × 1080 px' },
+      };
 
-    const BUILTIN_PRESETS = {
-      original: { exposure: 0, contrast: 0, saturation: 0, warmth: 0, fade: 0, grain: 0, vignette: 0 },
-      portra: { exposure: 5, contrast: -6, saturation: -10, warmth: 16, fade: 14, grain: 14, vignette: 18 },
-      chrome: { exposure: -4, contrast: 14, saturation: -28, warmth: 4, fade: 10, grain: 18, vignette: 28 },
-      teal: { exposure: -2, contrast: 10, saturation: -12, warmth: -18, fade: 8, grain: 15, vignette: 32 },
-      analog70: { exposure: 4, contrast: -4, saturation: -18, warmth: 24, fade: 22, grain: 24, vignette: 30 },
-      bw: { exposure: -4, contrast: 20, saturation: -100, warmth: 0, fade: 10, grain: 22, vignette: 35 },
-    };
+      const BUILTIN_PRESETS = {
+        original: { exposure: 0, contrast: 0, saturation: 0, warmth: 0, fade: 0, grain: 0, vignette: 0 },
+        portra: { exposure: 6, contrast: -6, saturation: -10, warmth: 16, fade: 14, grain: 14, vignette: 18 },
+        chrome: { exposure: -4, contrast: 14, saturation: -26, warmth: 4, fade: 10, grain: 16, vignette: 28 },
+        teal: { exposure: -2, contrast: 10, saturation: -12, warmth: -18, fade: 8, grain: 14, vignette: 32 },
+        analog70: { exposure: 4, contrast: -4, saturation: -18, warmth: 24, fade: 22, grain: 22, vignette: 30 },
+        bw: { exposure: -4, contrast: 20, saturation: -100, warmth: 0, fade: 10, grain: 20, vignette: 35 },
+      };
 
-    const LS_PRESETS_KEY = 'gaboot_custom_presets_v1';
-    const LS_FONTS_KEY = 'gaboot_custom_fonts_v1';
-    let customPresets = [];
-    let customFonts = [];
-    gCtx.putImageData(gImgData, 0, 0);
+      const TEMPLATES = [
+        {
+          id: 'poetic', name: 'Center Poetic Quote', desc: 'Tengah serif klasik', frame: false,
+          layers: [
+            { text: 'Ada ketenangan yang hanya bisa ditemukan saat kita berhenti terburu-buru.', font: 'Playfair Display', size: 60, italic: true, weight: '500', align: 'center', color: '#ffffff', x: 0.5, y: 0.48, maxW: 0.80, spacing: 0, shadow: true },
+            { text: '— Jeda sejenak, nikmati perjalanan.', font: 'Inter', size: 26, italic: false, weight: '400', align: 'center', color: '#e4e4e7', x: 0.5, y: 0.62, maxW: 0.78, spacing: 1, shadow: true },
+          ],
+        },
+        {
+          id: 'cinematic', name: 'Bottom-Left Cinematic', desc: 'Subtitle film kiri bawah', frame: false,
+          layers: [
+            { text: '“Seperti adegan film yang tak ingin buru-buru selesai.”', font: 'Lora', size: 46, italic: true, weight: '500', align: 'left', color: '#fde68a', x: 0.08, y: 0.82, maxW: 0.78, spacing: 0, shadow: true },
+            { text: 'SCENE 04  •  DEC 2026', font: 'JetBrains Mono', size: 22, italic: false, weight: '500', align: 'left', color: '#d4d4d8', x: 0.08, y: 0.90, maxW: 0.70, spacing: 3, shadow: true },
+          ],
+        },
+        {
+          id: 'top-editorial', name: 'Top-Left Editorial', desc: 'Story editorial kiri atas', frame: false,
+          layers: [
+            { text: 'DAILY NOTES / 01', font: 'JetBrains Mono', size: 22, italic: false, weight: '600', align: 'left', color: '#a1a1aa', x: 0.08, y: 0.09, maxW: 0.70, spacing: 4, shadow: true },
+            { text: 'Slow down and notice the light today.', font: 'DM Serif Display', size: 68, italic: false, weight: '400', align: 'left', color: '#ffffff', x: 0.08, y: 0.16, maxW: 0.82, spacing: 0, shadow: true },
+          ],
+        },
+        {
+          id: 'top-magazine', name: 'Top-Right Magazine', desc: 'Edisi majalah kanan atas', frame: false,
+          layers: [
+            { text: 'ISSUE NO. 12', font: 'Space Grotesk', size: 24, italic: false, weight: '700', align: 'right', color: '#34d399', x: 0.92, y: 0.08, maxW: 0.50, spacing: 4, shadow: true },
+            { text: 'Quiet Mornings', font: 'Cinzel', size: 58, italic: false, weight: '700', align: 'right', color: '#ffffff', x: 0.92, y: 0.14, maxW: 0.76, spacing: 2, shadow: true },
+          ],
+        },
+        {
+          id: 'bottom-minimal', name: 'Bottom-Center Minimal', desc: 'Caption ringkas di bawah', frame: false,
+          layers: [
+            { text: 'Menemukan hangat di sudut kota yang tenang.', font: 'Plus Jakarta Sans', size: 36, italic: false, weight: '600', align: 'center', color: '#ffffff', x: 0.5, y: 0.86, maxW: 0.82, spacing: 0, shadow: true },
+            { text: '@gaboot.studio', font: 'JetBrains Mono', size: 20, italic: false, weight: '400', align: 'center', color: '#a1a1aa', x: 0.5, y: 0.92, maxW: 0.60, spacing: 2, shadow: true },
+          ],
+        },
+        {
+          id: 'split-corner', name: 'Split Corner', desc: 'Judul kiri atas, author kanan bawah', frame: false,
+          layers: [
+            { text: 'CHAPTER 07\nUNSPOKEN', font: 'Bebas Neue', size: 78, italic: false, weight: '400', align: 'left', color: '#ffffff', x: 0.08, y: 0.11, maxW: 0.65, spacing: 3, shadow: true },
+            { text: '— kopitalis.web.id', font: 'Lora', size: 28, italic: true, weight: '400', align: 'right', color: '#e4e4e7', x: 0.92, y: 0.90, maxW: 0.60, spacing: 0, shadow: true },
+          ],
+        },
+        {
+          id: 'bold-br', name: 'Bottom-Right Bold', desc: 'Headline tebal kanan bawah', frame: false,
+          layers: [
+            { text: 'STAY\nCURIOUS.', font: 'Syne', size: 92, italic: false, weight: '800', align: 'right', color: '#ffffff', x: 0.92, y: 0.78, maxW: 0.82, spacing: -1, shadow: true },
+            { text: 'Keep making things that matter.', font: 'Inter', size: 26, italic: false, weight: '500', align: 'right', color: '#34d399', x: 0.92, y: 0.90, maxW: 0.72, spacing: 0, shadow: true },
+          ],
+        },
+        {
+          id: 'framed-poster', name: 'Framed Gallery Poster', desc: 'Bingkai tipis ala pameran', frame: true,
+          layers: [
+            { text: 'EXHIBITION 2026', font: 'JetBrains Mono', size: 20, italic: false, weight: '500', align: 'center', color: '#d4d4d8', x: 0.5, y: 0.12, maxW: 0.70, spacing: 5, shadow: false },
+            { text: 'Stillness in Motion', font: 'Playfair Display', size: 64, italic: true, weight: '700', align: 'center', color: '#ffffff', x: 0.5, y: 0.84, maxW: 0.76, spacing: 0, shadow: true },
+            { text: 'Yogyakarta • Visual Archive', font: 'Inter', size: 22, italic: false, weight: '400', align: 'center', color: '#a1a1aa', x: 0.5, y: 0.90, maxW: 0.70, spacing: 2, shadow: false },
+          ],
+        },
+        {
+          id: 'manifesto', name: 'Left Modern Manifesto', desc: 'Rata kiri tegas & editorial', frame: false,
+          layers: [
+            { text: 'Create less noise.\nTell better stories.', font: 'Space Grotesk', size: 62, italic: false, weight: '700', align: 'left', color: '#ffffff', x: 0.08, y: 0.44, maxW: 0.82, spacing: -1, shadow: true },
+            { text: 'Simple typography beats cluttered design every single time.', font: 'Inter', size: 26, italic: false, weight: '400', align: 'left', color: '#d4d4d8', x: 0.08, y: 0.57, maxW: 0.74, spacing: 0, shadow: true },
+          ],
+        },
+        {
+          id: 'vertical-stack', name: 'Vertical Stack Aesthetic', desc: 'Tumpukan kata estetik', frame: false,
+          layers: [
+            { text: 'INHALE\nCALM\nEXHALE\nDOUBT', font: 'Bebas Neue', size: 96, italic: false, weight: '400', align: 'left', color: '#ffffff', x: 0.10, y: 0.44, maxW: 0.72, spacing: 6, shadow: true },
+            { text: 'note to self • 2026', font: 'Caveat', size: 38, italic: false, weight: '600', align: 'left', color: '#fde68a', x: 0.10, y: 0.67, maxW: 0.60, spacing: 0, shadow: true },
+          ],
+        },
+        {
+          id: 'retro-stamp', name: 'Retro Timestamp', desc: 'Tanggal kiri atas, quote bawah', frame: false,
+          layers: [
+            { text: '18 • 12 • 2026   20:11', font: 'JetBrains Mono', size: 24, italic: false, weight: '700', align: 'left', color: '#fbbf24', x: 0.08, y: 0.09, maxW: 0.70, spacing: 2, shadow: true },
+            { text: 'Malam yang tepat untuk menyelesaikan satu karya kecil.', font: 'Lora', size: 48, italic: true, weight: '500', align: 'left', color: '#ffffff', x: 0.08, y: 0.80, maxW: 0.80, spacing: 0, shadow: true },
+          ],
+        },
+        {
+          id: 'watermark-sig', name: 'Watermark Signature', desc: 'Quote tengah + handle bawah', frame: false,
+          layers: [
+            { text: 'Proyek gabut tapi serius.', font: 'Caveat', size: 78, italic: false, weight: '700', align: 'center', color: '#ffffff', x: 0.5, y: 0.46, maxW: 0.82, spacing: 1, shadow: true },
+            { text: 'GABOOT.STUDIO  •  2026', font: 'JetBrains Mono', size: 20, italic: false, weight: '500', align: 'center', color: '#d4d4d8', x: 0.5, y: 0.90, maxW: 0.72, spacing: 5, shadow: true },
+          ],
+        },
+      ];
 
-    // Gambar sumber (default menggunakan placeholder pemandangan minimal estetik yg digambar lewat canvas)
-    let sourceImage = createDefaultPlaceholder();
+      const LS_LOGO_KEY = 'gaboot_custom_logo_v2';
+      const LS_PRESETS_KEY = 'gaboot_custom_presets_v2';
+      const LS_FONTS_KEY = 'gaboot_custom_fonts_v2';
 
-    /**
-     * Helper membuat placeholder awal estetik agar kanvas tidak kosong
-     */
-    function createDefaultPlaceholder() {
-      const c = document.createElement('canvas');
-      c.width = 1080;
-      c.height = 1920;
-      const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 0, 1920);
-      grad.addColorStop(0, '#1e293b');
-      grad.addColorStop(0.45, '#334155');
-      grad.addColorStop(0.75, '#0f172a');
-      grad.addColorStop(1, '#020617');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 1080, 1920);
+      const state = {
+        ratio: 'story',
+        template: 'poetic',
+        frameBorder: false,
+        preset: 'original',
+        scale: 1,
+        posX: 0,
+        posY: 0,
+        overlay: 25,
+        exposure: 0,
+        contrast: 0,
+        saturation: 0,
+        warmth: 0,
+        fade: 0,
+        grain: 10,
+        vignette: 20,
+      };
 
-      // Siluet bukit & cahaya lembut
-      const sun = g.createRadialGradient(540, 620, 40, 540, 620, 560);
-      sun.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
-      sun.addColorStop(1, 'rgba(251, 191, 36, 0)');
-      g.fillStyle = sun;
-      g.fillRect(0, 0, 1080, 1920);
+      let layers = [];
+      let selectedLayerId = null;
+      let snapXActive = false;
+      let snapYActive = false;
+      let customPresets = [];
+      let customFonts = [];
+      let canvas, ctx, grainCanvas, sourceImage;
+      let layerBoxes = new Map(); // id -> { x, y, w, h, hx, hy }
 
-      g.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      g.beginPath();
-      g.moveTo(0, 1280);
-      g.quadraticCurveTo(280, 1080, 560, 1220);
-      g.quadraticCurveTo(860, 1360, 1080, 1140);
-      g.lineTo(1080, 1920);
-      g.lineTo(0, 1920);
-      g.closePath();
-      g.fill();
+      function uid(prefix = 'lyr') {
+        return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+      }
 
-      return c;
-    }
+      function createDefaultPlaceholder() {
+        const c = document.createElement('canvas');
+        c.width = 1080;
+        c.height = 1920;
+        const g = c.getContext('2d');
 
-    /**
-     * Helper wrap text untuk HTML5 Canvas
-     */
-    function wrapText(text, maxWidth, font) {
-      ctx.save();
-      ctx.font = font;
-      const words = (text || '').split(/\s+/);
-      const lines = [];
-      let current = '';
-      for (const word of words) {
-        const test = current ? `${current} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth && current) {
-          lines.push(current);
-          current = word;
-        } else {
-          current = test;
+        const grad = g.createLinearGradient(0, 0, 0, 1920);
+        grad.addColorStop(0, '#18181b');
+        grad.addColorStop(0.45, '#27272a');
+        grad.addColorStop(0.78, '#0f172a');
+        grad.addColorStop(1, '#09090b');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1080, 1920);
+
+        const glow = g.createRadialGradient(540, 620, 30, 540, 620, 600);
+        glow.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
+        glow.addColorStop(0.55, 'rgba(245, 158, 11, 0.10)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        g.fillStyle = glow;
+        g.fillRect(0, 0, 1080, 1920);
+
+        g.fillStyle = 'rgba(9, 9, 11, 0.68)';
+        g.beginPath();
+        g.moveTo(0, 1280);
+        g.quadraticCurveTo(260, 1080, 560, 1240);
+        g.quadraticCurveTo(860, 1380, 1080, 1140);
+        g.lineTo(1080, 1920);
+        g.lineTo(0, 1920);
+        g.closePath();
+        g.fill();
+
+        return c;
+      }
+
+      function createGrainPattern() {
+        const g = document.createElement('canvas');
+        g.width = 180;
+        g.height = 180;
+        const gc = g.getContext('2d');
+        const img = gc.createImageData(180, 180);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = Math.floor(Math.random() * 255);
+          img.data[i] = v;
+          img.data[i + 1] = v;
+          img.data[i + 2] = v;
+          img.data[i + 3] = 255;
+        }
+        gc.putImageData(img, 0, 0);
+        return g;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden', 'toast-anim');
+        void t.offsetWidth;
+        t.classList.add('toast-anim');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+      }
+
+      function getFontString(layer) {
+        const style = layer.italic ? 'italic ' : '';
+        const weight = layer.weight || '500';
+        return `${style}${weight} ${Math.round(layer.size)}px '${layer.font}', sans-serif`;
+      }
+
+      function wrapParagraphs(text, maxWidth, font) {
+        ctx.save();
+        ctx.font = font;
+        const rawLines = (text || '').split('\n');
+        const result = [];
+        for (const para of rawLines) {
+          const words = para.split(/\s+/);
+          let line = '';
+          for (const w of words) {
+            const test = line ? `${line} ${w}` : w;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              result.push(line);
+              line = w;
+            } else {
+              line = test;
+            }
+          }
+          result.push(line);
+        }
+        ctx.restore();
+        return result;
+      }
+
+      function measureSpacedLine(line, spacing) {
+        if (!spacing) return ctx.measureText(line).width;
+        const chars = line.split('');
+        return chars.reduce((acc, ch) => acc + ctx.measureText(ch).width, 0) + Math.max(0, chars.length - 1) * spacing;
+      }
+
+      function drawSpacedLine(line, x, y, spacing, align) {
+        if (!spacing) {
+          ctx.textAlign = align;
+          ctx.fillText(line, x, y);
+          return;
+        }
+        const total = measureSpacedLine(line, spacing);
+        let cx = align === 'center' ? x - total / 2 : (align === 'right' ? x - total : x);
+        ctx.textAlign = 'left';
+        for (const ch of line.split('')) {
+          ctx.fillText(ch, cx, y);
+          cx += ctx.measureText(ch).width + spacing;
         }
       }
-      if (current) lines.push(current);
-      ctx.restore();
-      return lines;
-    }
 
-    /**
-     * Helper menggambar teks dengan letter-spacing
-     */
-    function drawSpacedText(text, x, y, spacing, align = 'center') {
-      const chars = (text || '').split('');
-      const widths = chars.map((ch) => ctx.measureText(ch).width);
-      const total = widths.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * spacing;
-      let cursor = align === 'center' ? x - total / 2 : (align === 'right' ? x - total : x);
-      ctx.save();
-      ctx.textAlign = 'left';
-      chars.forEach((ch, i) => {
-        ctx.fillText(ch, cursor, y);
-        cursor += widths[i] + spacing;
-      });
-      ctx.restore();
-    }
-
-    /**
-     * Render utama kanvas preview & export (1080px)
-     */
-    function renderCanvas() {
-      const { w, h, label } = RATIOS[state.ratio];
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      document.getElementById('canvasResLabel').textContent = label;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Frame area foto (khusus Polaroid menggunakan bingkai putih)
-      let frame = { x: 0, y: 0, w, h };
-      if (state.template === 'polaroid') {
-        ctx.fillStyle = '#f5f2eb';
-        ctx.fillRect(0, 0, w, h);
-        const pad = 64;
-        const bottomSpace = 220;
-        frame = { x: pad, y: pad, w: w - pad * 2, h: h - pad - bottomSpace };
+      async function ensureFontLoaded(name) {
+        if (!name || !document.fonts) return;
+        try { await document.fonts.load(`500 40px '${name}'`); } catch (err) {}
       }
 
-      // Clip ke area frame dan gambar foto dengan CSS Filter (Exposure, Contrast, Saturation)
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(frame.x, frame.y, frame.w, frame.h);
-      ctx.clip();
+      function applyTemplate(templateId, keepLogoLayers = true) {
+        const tpl = TEMPLATES.find((t) => t.id === templateId);
+        if (!tpl) return;
+        state.template = tpl.id;
+        state.frameBorder = !!tpl.frame;
 
-      const br = Math.max(0.2, 1 + state.exposure / 100);
-      const ct = Math.max(0.2, 1 + state.contrast / 100);
-      const sat = Math.max(0, 1 + state.saturation / 100);
-      ctx.filter = `brightness(${br}) contrast(${ct}) saturate(${sat})`;
+        const keptLogos = keepLogoLayers ? layers.filter((l) => l.type === 'logo') : [];
+        const newTextLayers = tpl.layers.map((d) => ({
+          id: uid('txt'),
+          type: 'text',
+          text: d.text,
+          font: d.font,
+          size: d.size,
+          italic: d.italic,
+          weight: d.weight,
+          align: d.align,
+          color: d.color,
+          opacity: 1,
+          spacing: d.spacing || 0,
+          shadow: d.shadow !== false,
+          x: d.x,
+          y: d.y,
+          maxW: d.maxW || 0.80,
+        }));
 
-      // Hitung object-fit: cover + zoom & pan
-      const imgW = sourceImage.width || 1080;
-      const imgH = sourceImage.height || 1920;
-      const coverScale = Math.max(frame.w / imgW, frame.h / imgH) * state.scale;
-      const drawW = imgW * coverScale;
-      const drawH = imgH * coverScale;
-      const offsetX = (state.posX / 100) * (drawW * 0.45);
-      const offsetY = (state.posY / 100) * (drawH * 0.45);
-      const dx = frame.x + (frame.w - drawW) / 2 + offsetX;
-      const dy = frame.y + (frame.h - drawH) / 2 + offsetY;
-      ctx.drawImage(sourceImage, dx, dy, drawW, drawH);
-      ctx.filter = 'none';
+        layers = [...newTextLayers, ...keptLogos];
+        selectedLayerId = newTextLayers[0]?.id || null;
 
-      // Warmth tint (hangat amber / dingin biru)
-      if (state.warmth !== 0) {
-        ctx.fillStyle = state.warmth > 0
-          ? `rgba(255, 165, 60, ${Math.abs(state.warmth) / 140})`
-          : `rgba(45, 155, 220, ${Math.abs(state.warmth) / 140})`;
-        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
-      }
-
-      // Fade (lifted shadows)
-      if (state.fade > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = `rgba(38, 42, 48, ${state.fade / 55})`;
-        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
-        ctx.restore();
-      }
-
-      // Overlay gelap untuk keterbacaan teks
-      if (state.overlay > 0 && state.template !== 'polaroid') {
-        ctx.fillStyle = `rgba(0, 0, 0, ${state.overlay / 100})`;
-        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
-      }
-
-      // Film Grain
-      if (state.grain > 0) {
-        ctx.save();
-        ctx.globalAlpha = state.grain / 200;
-        ctx.globalCompositeOperation = 'overlay';
-        const pat = ctx.createPattern(grainCanvas, 'repeat');
-        ctx.fillStyle = pat;
-        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
-        ctx.restore();
-      }
-
-      // Vignette
-      if (state.vignette > 0) {
-        const vig = ctx.createRadialGradient(
-          frame.x + frame.w / 2, frame.y + frame.h / 2, Math.min(frame.w, frame.h) * 0.28,
-          frame.x + frame.w / 2, frame.y + frame.h / 2, Math.max(frame.w, frame.h) * 0.72
-        );
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, `rgba(0,0,0,${state.vignette / 100})`);
-        ctx.fillStyle = vig;
-        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
-      }
-
-      ctx.restore();
-
-      // Gambar tipografi
-      drawTypographyTemplate(w, h, frame);
-    }
-
-    /**
-     * Terapkan nilai preset ke state & slider
-     */
-    function applyPresetValues(p) {
-      state.exposure = p.exposure ?? 0;
-      state.contrast = p.contrast ?? 0;
-      state.saturation = p.saturation ?? 0;
-      state.warmth = p.warmth ?? 0;
-      state.fade = p.fade ?? 0;
-      state.grain = p.grain ?? 12;
-      state.vignette = p.vignette ?? 25;
-      syncSliders();
-      renderCanvas();
-    }
-
-    /**
-     * Render daftar Custom Preset dari localStorage
-     */
-    function loadCustomPresets() {
-      try {
-        customPresets = JSON.parse(localStorage.getItem(LS_PRESETS_KEY) || '[]');
-      } catch (e) {
-        customPresets = [];
-      }
-      renderCustomPresetCards();
-    }
-
-    function saveCustomPresets() {
-      try {
-        localStorage.setItem(LS_PRESETS_KEY, JSON.stringify(customPresets));
-      } catch (e) {
-        showToast('Gagal menyimpan preset (memori penuh)');
-      }
-    }
-
-    function renderCustomPresetCards() {
-      const grid = document.getElementById('customPresetGrid');
-      grid.innerHTML = '';
-      customPresets.forEach((cp) => {
-        const card = document.createElement('div');
-        card.className = `preset-card relative text-left p-3 rounded-xl border border-studio-border bg-studio-card transition cursor-pointer ${state.preset === cp.id ? 'active' : ''}`;
-        card.dataset.preset = cp.id;
-        card.innerHTML = `
-          <button type="button" data-del="${cp.id}" title="Hapus preset" class="absolute top-2 right-2 text-slate-500 hover:text-rose-400 text-xs px-1">×</button>
-          <div class="flex items-center gap-1.5 mb-1 pr-4">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <span class="text-xs font-semibold text-white truncate">${cp.name}</span>
-          </div>
-          <p class="text-[10px] font-mono text-emerald-400/80">Custom</p>
-        `;
-        card.addEventListener('click', (e) => {
-          if (e.target.dataset.del) {
-            e.stopPropagation();
-            customPresets = customPresets.filter((x) => x.id !== e.target.dataset.del);
-            saveCustomPresets();
-            if (state.preset === cp.id) state.preset = 'original';
-            renderCustomPresetCards();
-            showToast('Preset kustom dihapus');
-            return;
-          }
-          document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
-          card.classList.add('active');
-          state.preset = cp.id;
-          applyPresetValues(cp.values);
+        document.querySelectorAll('.template-card').forEach((c) => {
+          c.classList.toggle('active-card', c.dataset.template === tpl.id);
         });
-        grid.appendChild(card);
-      });
-    }
 
-    /**
-     * Load & Persist Custom Fonts (FontFace API + localStorage)
-     */
-    function addFontOptionToSelects(fontName) {
-      ['font-main-select', 'font-sub-select'].forEach((selId) => {
-        const sel = document.getElementById(selId);
-        if (![...sel.options].some((o) => o.value === fontName)) {
+        renderLayerList();
+        syncSelectedLayerUI();
+        Promise.all(newTextLayers.map((l) => ensureFontLoaded(l.font))).then(() => renderCanvas(true));
+      }
+
+      function renderCanvas(includeGuides = true) {
+        if (!canvas || !ctx) return;
+        const { w, h, label } = RATIOS[state.ratio];
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        document.getElementById('canvasResLabel').textContent = label;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background photo with filters
+        const br = Math.max(0.2, 1 + state.exposure / 100);
+        const ct = Math.max(0.2, 1 + state.contrast / 100);
+        const sat = Math.max(0, 1 + state.saturation / 100);
+        ctx.save();
+        ctx.filter = `brightness(${br}) contrast(${ct}) saturate(${sat})`;
+        const imgW = sourceImage.width || 1080;
+        const imgH = sourceImage.height || 1920;
+        const coverScale = Math.max(w / imgW, h / imgH) * state.scale;
+        const dw = imgW * coverScale;
+        const dh = imgH * coverScale;
+        const ox = (state.posX / 100) * (dw * 0.45);
+        const oy = (state.posY / 100) * (dh * 0.45);
+        ctx.drawImage(sourceImage, (w - dw) / 2 + ox, (h - dh) / 2 + oy, dw, dh);
+        ctx.filter = 'none';
+        ctx.restore();
+
+        // Warmth
+        if (state.warmth !== 0) {
+          ctx.fillStyle = state.warmth > 0
+            ? `rgba(255, 165, 60, ${Math.abs(state.warmth) / 140})`
+            : `rgba(56, 189, 248, ${Math.abs(state.warmth) / 140})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Fade
+        if (state.fade > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.fillStyle = `rgba(38, 42, 48, ${state.fade / 55})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+
+        // Dark Overlay
+        if (state.overlay > 0) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${state.overlay / 100})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Film Grain
+        if (state.grain > 0 && grainCanvas) {
+          ctx.save();
+          ctx.globalAlpha = state.grain / 180;
+          ctx.globalCompositeOperation = 'overlay';
+          const pat = ctx.createPattern(grainCanvas, 'repeat');
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+
+        // Vignette
+        if (state.vignette > 0) {
+          const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.72);
+          vig.addColorStop(0, 'rgba(0,0,0,0)');
+          vig.addColorStop(1, `rgba(0,0,0,${state.vignette / 100})`);
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Optional Gallery Poster Frame
+        if (state.frameBorder) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(56, 56, w - 112, h - 112);
+          ctx.restore();
+        }
+
+        // Center Snap Guide Lines (Preview ONLY)
+        if (includeGuides && (snapXActive || snapYActive)) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          if (snapXActive) {
+            ctx.beginPath();
+            ctx.moveTo(w / 2, 0);
+            ctx.lineTo(w / 2, h);
+            ctx.stroke();
+          }
+          if (snapYActive) {
+            ctx.beginPath();
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Draw Layers & calculate bounding boxes
+        layerBoxes.clear();
+        for (const layer of layers) {
+          if (layer.type === 'text') {
+            const font = getFontString(layer);
+            ctx.save();
+            ctx.font = font;
+            ctx.textBaseline = 'middle';
+            ctx.globalAlpha = layer.opacity ?? 1;
+            ctx.fillStyle = layer.color || '#ffffff';
+
+            if (layer.shadow) {
+              ctx.shadowColor = 'rgba(0,0,0,0.58)';
+              ctx.shadowBlur = 18;
+              ctx.shadowOffsetY = 3;
+            } else {
+              ctx.shadowColor = 'transparent';
+            }
+
+            const maxPx = w * (layer.maxW || 0.82);
+            const lines = wrapParagraphs(layer.text, maxPx, font);
+            const lineH = Math.round(layer.size * 1.24);
+            const cx = layer.x * w;
+            const cy = layer.y * h;
+            const startY = cy - ((lines.length - 1) * lineH) / 2;
+
+            let maxLineW = 40;
+            lines.forEach((ln, idx) => {
+              const lw = measureSpacedLine(ln, layer.spacing || 0);
+              if (lw > maxLineW) maxLineW = lw;
+              drawSpacedLine(ln, cx, startY + idx * lineH, layer.spacing || 0, layer.align || 'center');
+            });
+            ctx.restore();
+
+            const boxH = Math.max(layer.size * 1.1, lines.length * lineH);
+            const boxX = layer.align === 'center' ? cx - maxLineW / 2 : (layer.align === 'right' ? cx - maxLineW : cx);
+            const boxY = cy - boxH / 2;
+            const pad = 16;
+            layerBoxes.set(layer.id, {
+              x: boxX - pad,
+              y: boxY - pad,
+              w: maxLineW + pad * 2,
+              h: boxH + pad * 2,
+              hx: boxX + maxLineW + pad,
+              hy: boxY + boxH + pad,
+            });
+          } else if (layer.type === 'logo' && layer.img) {
+            const lw = layer.width || 200;
+            const aspect = layer.img.naturalHeight / (layer.img.naturalWidth || 1);
+            const lh = Math.max(24, lw * aspect);
+            const cx = layer.x * w;
+            const cy = layer.y * h;
+
+            ctx.save();
+            ctx.globalAlpha = layer.opacity ?? 0.9;
+            ctx.drawImage(layer.img, cx - lw / 2, cy - lh / 2, lw, lh);
+            ctx.restore();
+
+            const pad = 12;
+            layerBoxes.set(layer.id, {
+              x: cx - lw / 2 - pad,
+              y: cy - lh / 2 - pad,
+              w: lw + pad * 2,
+              h: lh + pad * 2,
+              hx: cx + lw / 2 + pad,
+              hy: cy + lh / 2 + pad,
+            });
+          }
+        }
+
+        // Draw Selection Box & Corner Resize Handle (Preview ONLY)
+        if (includeGuides && selectedLayerId && layerBoxes.has(selectedLayerId)) {
+          const b = layerBoxes.get(selectedLayerId);
+          ctx.save();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          ctx.setLineDash([]);
+
+          // Corner resize handle
+          ctx.fillStyle = '#10b981';
+          ctx.strokeStyle = '#09090b';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(b.hx, b.hy, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function renderTemplateGrid() {
+        const grid = document.getElementById('templateGrid');
+        grid.innerHTML = '';
+        TEMPLATES.forEach((tpl) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.template = tpl.id;
+          btn.className = `template-card text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 transition ${state.template === tpl.id ? 'active-card' : ''}`;
+          btn.innerHTML = `
+            <span class="text-xs font-semibold text-white block leading-snug">${tpl.name}</span>
+            <span class="text-[10px] text-zinc-400 block mt-0.5 leading-tight">${tpl.desc}</span>
+          `;
+          btn.addEventListener('click', () => applyTemplate(tpl.id, true));
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderLayerList() {
+        const list = document.getElementById('layerList');
+        list.innerHTML = '';
+        if (layers.length === 0) {
+          list.innerHTML = '<p class="text-[11px] text-zinc-500 text-center py-2">Belum ada layer. Tambahkan teks atau logo.</p>';
+          return;
+        }
+        [...layers].reverse().forEach((layer) => {
+          const isSel = layer.id === selectedLayerId;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs cursor-pointer transition ${isSel ? 'border-emerald-500/70 bg-emerald-500/10 text-white' : 'border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:border-zinc-700'}`;
+          const label = layer.type === 'text' ? (layer.text.replace(/\n/g, ' ').slice(0, 22) || 'Teks kosong') : `Logo: ${layer.name}`;
+          const badge = layer.type === 'text' ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mr-1.5">T</span>' : '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 mr-1.5">IMG</span>';
+          row.innerHTML = `<div class="flex items-center truncate pr-2">${badge}<span class="truncate">${label}</span></div><button type="button" class="text-zinc-500 hover:text-rose-400 text-xs px-1">×</button>`;
+          row.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+              e.stopPropagation();
+              deleteLayer(layer.id);
+              return;
+            }
+            selectedLayerId = layer.id;
+            renderLayerList();
+            syncSelectedLayerUI();
+            renderCanvas(true);
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function syncSelectedLayerUI() {
+        const layer = layers.find((l) => l.id === selectedLayerId);
+        const noBox = document.getElementById('noLayerSelectedBox');
+        const txtBox = document.getElementById('textLayerControls');
+        const logoBox = document.getElementById('logoLayerControls');
+        const delQuick = document.getElementById('deleteLayerCanvasBtn');
+        const deselectBtn = document.getElementById('deselectBtn');
+
+        if (!layer) {
+          noBox.classList.remove('hidden');
+          txtBox.classList.add('hidden');
+          logoBox.classList.add('hidden');
+          delQuick.classList.add('hidden');
+          deselectBtn.classList.add('hidden');
+          return;
+        }
+
+        noBox.classList.add('hidden');
+        delQuick.classList.remove('hidden');
+        deselectBtn.classList.remove('hidden');
+
+        if (layer.type === 'text') {
+          txtBox.classList.remove('hidden');
+          logoBox.classList.add('hidden');
+          document.getElementById('layerTextInput').value = layer.text;
+          document.getElementById('layerFontSelect').value = layer.font;
+          document.getElementById('ctrl-layerSize').value = Math.round(layer.size);
+          document.getElementById('val-layerSize').textContent = `${Math.round(layer.size)}px`;
+          document.getElementById('ctrl-layerSpacing').value = layer.spacing || 0;
+          document.getElementById('val-layerSpacing').textContent = `${layer.spacing || 0}`;
+          document.getElementById('ctrl-layerOpacity').value = Math.round((layer.opacity ?? 1) * 100);
+          document.getElementById('val-layerOpacity').textContent = `${Math.round((layer.opacity ?? 1) * 100)}%`;
+          document.getElementById('layerColorInput').value = layer.color || '#ffffff';
+          document.getElementById('layerColorHex').textContent = layer.color || '#ffffff';
+          document.getElementById('layerItalicCheck').checked = !!layer.italic;
+          document.getElementById('layerShadowCheck').checked = layer.shadow !== false;
+          document.querySelectorAll('.align-btn').forEach((b) => {
+            b.classList.toggle('active-card', b.dataset.align === (layer.align || 'center'));
+          });
+        } else {
+          txtBox.classList.add('hidden');
+          logoBox.classList.remove('hidden');
+          document.getElementById('ctrl-logoWidth').value = Math.round(layer.width || 200);
+          document.getElementById('val-logoWidth').textContent = `${Math.round(layer.width || 200)}px`;
+          document.getElementById('ctrl-logoOpacity').value = Math.round((layer.opacity ?? 0.9) * 100);
+          document.getElementById('val-logoOpacity').textContent = `${Math.round((layer.opacity ?? 0.9) * 100)}%`;
+        }
+      }
+
+      function addTextLayer() {
+        const layer = {
+          id: uid('txt'),
+          type: 'text',
+          text: 'Teks baru',
+          font: 'Plus Jakarta Sans',
+          size: 52,
+          italic: false,
+          weight: '600',
+          align: 'center',
+          color: '#ffffff',
+          opacity: 1,
+          spacing: 0,
+          shadow: true,
+          x: 0.5,
+          y: 0.5,
+          maxW: 0.80,
+        };
+        layers.push(layer);
+        selectedLayerId = layer.id;
+        switchTab('layer');
+        renderLayerList();
+        syncSelectedLayerUI();
+        renderCanvas(true);
+        document.getElementById('layerTextInput').focus();
+        showToast('Layer teks ditambahkan');
+      }
+
+      function deleteLayer(id) {
+        layers = layers.filter((l) => l.id !== id);
+        if (selectedLayerId === id) selectedLayerId = null;
+        renderLayerList();
+        syncSelectedLayerUI();
+        renderCanvas(true);
+        showToast('Layer dihapus');
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+      }
+
+      function syncSliders() {
+        const map = [
+          ['scale', Math.round(state.scale * 100), `${Math.round(state.scale * 100)}%`],
+          ['posX', state.posX, `${state.posX}`],
+          ['posY', state.posY, `${state.posY}`],
+          ['overlayPhoto', state.overlay, `${state.overlay}%`],
+          ['overlayPreset', state.overlay, `${state.overlay}%`],
+          ['exposure', state.exposure, state.exposure > 0 ? `+${state.exposure}` : `${state.exposure}`],
+          ['contrast', state.contrast, state.contrast > 0 ? `+${state.contrast}` : `${state.contrast}`],
+          ['saturation', state.saturation, state.saturation > 0 ? `+${state.saturation}` : `${state.saturation}`],
+          ['warmth', state.warmth, state.warmth > 0 ? `+${state.warmth}` : `${state.warmth}`],
+          ['fade', state.fade, `${state.fade}%`],
+          ['grain', state.grain, `${state.grain}%`],
+          ['vignette', state.vignette, `${state.vignette}%`],
+        ];
+        map.forEach(([id, v, label]) => {
+          const el = document.getElementById(`ctrl-${id}`);
+          const lbl = document.getElementById(`val-${id}`);
+          if (el) el.value = v;
+          if (lbl) lbl.textContent = label;
+        });
+      }
+
+      function applyPresetValues(p) {
+        state.exposure = p.exposure ?? 0;
+        state.contrast = p.contrast ?? 0;
+        state.saturation = p.saturation ?? 0;
+        state.warmth = p.warmth ?? 0;
+        state.fade = p.fade ?? 0;
+        state.grain = p.grain ?? 0;
+        state.vignette = p.vignette ?? 0;
+        syncSliders();
+        renderCanvas(true);
+      }
+
+      // Header Custom Logo
+      function applyHeaderLogo(dataUrl) {
+        const defaultWrap = document.getElementById('defaultLogoWrap');
+        const img = document.getElementById('customLogoImg');
+        const resetBtn = document.getElementById('resetLogoBtn');
+        if (dataUrl) {
+          img.src = dataUrl;
+          img.classList.remove('hidden');
+          defaultWrap.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          defaultWrap.classList.remove('hidden');
+          resetBtn.classList.add('hidden');
+        }
+      }
+
+      // Custom Presets
+      function renderCustomPresets() {
+        const grid = document.getElementById('customPresetGrid');
+        grid.innerHTML = '';
+        customPresets.forEach((cp) => {
+          const card = document.createElement('div');
+          card.className = `preset-card relative text-left p-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 cursor-pointer transition ${state.preset === cp.id ? 'active-card' : ''}`;
+          card.innerHTML = `
+            <button type="button" data-del="${cp.id}" class="absolute top-1.5 right-1.5 text-zinc-500 hover:text-rose-400 text-xs px-1">×</button>
+            <span class="text-xs font-semibold text-white block truncate pr-4">${cp.name}</span>
+            <span class="text-[10px] font-mono text-emerald-400">Custom</span>
+          `;
+          card.addEventListener('click', (e) => {
+            if (e.target.dataset.del) {
+              e.stopPropagation();
+              customPresets = customPresets.filter((x) => x.id !== cp.id);
+              try { localStorage.setItem(LS_PRESETS_KEY, JSON.stringify(customPresets)); } catch (err) {}
+              if (state.preset === cp.id) state.preset = 'original';
+              renderCustomPresets();
+              showToast('Preset kustom dihapus');
+              return;
+            }
+            document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active-card'));
+            card.classList.add('active-card');
+            state.preset = cp.id;
+            applyPresetValues(cp.values);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // Custom Fonts
+      function addFontToDropdown(name) {
+        const sel = document.getElementById('layerFontSelect');
+        if (![...sel.options].some((o) => o.value === name)) {
           const opt = document.createElement('option');
-          opt.value = fontName;
-          opt.textContent = `${fontName} (Custom)`;
-          opt.style.fontFamily = `'${fontName}', sans-serif`;
+          opt.value = name;
+          opt.textContent = `${name} [Custom]`;
           sel.appendChild(opt);
         }
-      });
-    }
+      }
 
-    function removeFontOptionFromSelects(fontName) {
-      ['font-main-select', 'font-sub-select'].forEach((selId) => {
-        const sel = document.getElementById(selId);
-        [...sel.options].forEach((o) => {
-          if (o.value === fontName) o.remove();
+      function removeFontFromDropdown(name) {
+        const sel = document.getElementById('layerFontSelect');
+        [...sel.options].forEach((o) => { if (o.value === name) o.remove(); });
+      }
+
+      function renderCustomFonts() {
+        const list = document.getElementById('customFontList');
+        list.innerHTML = '';
+        customFonts.forEach((f) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs';
+          row.innerHTML = `<span class="truncate text-zinc-200">${f.name}</span><button type="button" class="text-rose-400 hover:text-rose-300 text-[11px]">Hapus</button>`;
+          row.querySelector('button').addEventListener('click', () => {
+            customFonts = customFonts.filter((x) => x.name !== f.name);
+            try { localStorage.setItem(LS_FONTS_KEY, JSON.stringify(customFonts)); } catch (err) {}
+            removeFontFromDropdown(f.name);
+            renderCustomFonts();
+            renderCanvas(true);
+            showToast(`Font "${f.name}" dihapus`);
+          });
+          list.appendChild(row);
         });
-      });
-      if (state.mainFont === fontName) state.mainFont = 'default';
-      if (state.subFont === fontName) state.subFont = 'default';
-    }
+      }
 
-    function renderCustomFontList() {
-      const list = document.getElementById('customFontList');
-      list.innerHTML = '';
-      customFonts.forEach((f) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs';
-        row.innerHTML = `
-          <span class="truncate text-slate-200" style="font-family: '${f.name}', sans-serif;">${f.name}</span>
-          <button type="button" class="text-rose-400 hover:text-rose-300 text-[11px] font-medium ml-2">Hapus</button>
-        `;
-        row.querySelector('button').addEventListener('click', () => {
-          customFonts = customFonts.filter((x) => x.name !== f.name);
-          try {
-            localStorage.setItem(LS_FONTS_KEY, JSON.stringify(customFonts));
-          } catch (e) {}
-          removeFontOptionFromSelects(f.name);
-          renderCustomFontList();
-          renderCanvas();
-          showToast(`Font "${f.name}" dihapus`);
+      async function registerFont(name, dataUrl) {
+        try {
+          const face = new FontFace(name, `url(${dataUrl})`);
+          await face.load();
+          document.fonts.add(face);
+          addFontToDropdown(name);
+          return true;
+        } catch (err) {
+          showToast('File font gagal dimuat');
+          return false;
+        }
+      }
+
+      function getCanvasPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height),
+        };
+      }
+
+      async function exportPNG() {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await Promise.all(layers.filter((l) => l.type === 'text').map((l) => ensureFontLoaded(l.font)));
+
+        // Render clean PNG strictly WITHOUT selection boxes or snap guides
+        renderCanvas(false);
+        const link = document.createElement('a');
+        link.download = `gaboot-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        link.click();
+
+        // Restore preview overlays
+        renderCanvas(true);
+        showToast('PNG 1080px berhasil diunduh!');
+      }
+
+      function init() {
+        canvas = document.getElementById('previewCanvas');
+        ctx = canvas.getContext('2d');
+        grainCanvas = createGrainPattern();
+        sourceImage = createDefaultPlaceholder();
+
+        // Load persisted header logo
+        try {
+          const savedLogo = localStorage.getItem(LS_LOGO_KEY);
+          if (savedLogo) applyHeaderLogo(savedLogo);
+        } catch (err) {}
+
+        // Load persisted custom presets
+        try {
+          customPresets = JSON.parse(localStorage.getItem(LS_PRESETS_KEY) || '[]');
+          renderCustomPresets();
+        } catch (err) { customPresets = []; }
+
+        // Load persisted custom fonts
+        try {
+          customFonts = JSON.parse(localStorage.getItem(LS_FONTS_KEY) || '[]');
+          Promise.all(customFonts.map((f) => registerFont(f.name, f.dataUrl))).then(() => {
+            renderCustomFonts();
+            renderCanvas(true);
+          });
+        } catch (err) { customFonts = []; }
+
+        renderTemplateGrid();
+        applyTemplate('poetic', false);
+
+        // Header Logo Upload
+        document.getElementById('logoUploadTrigger').addEventListener('click', () => {
+          document.getElementById('logoInput').click();
         });
-        list.appendChild(row);
-      });
-    }
+        document.getElementById('logoInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const url = ev.target.result;
+            applyHeaderLogo(url);
+            try { localStorage.setItem(LS_LOGO_KEY, url); } catch (err) {}
+            showToast('Logo header diperbarui!');
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('resetLogoBtn').addEventListener('click', () => {
+          applyHeaderLogo(null);
+          try { localStorage.removeItem(LS_LOGO_KEY); } catch (err) {}
+          showToast('Logo header direset');
+        });
 
-    async function registerCustomFont(name, dataUrl) {
-      try {
-        const face = new FontFace(name, `url(${dataUrl})`);
-        await face.load();
-        document.fonts.add(face);
-        addFontOptionToSelects(name);
-        return true;
-      } catch (e) {
-        showToast('File font tidak valid atau gagal dimuat');
-        return false;
-      }
-    }
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
 
-    async function loadCustomFontsFromStorage() {
-      try {
-        customFonts = JSON.parse(localStorage.getItem(LS_FONTS_KEY) || '[]');
-      } catch (e) {
-        customFonts = [];
-      }
-      for (const f of customFonts) {
-        await registerCustomFont(f.name, f.dataUrl);
-      }
-      renderCustomFontList();
-    }
-    }
+        // Aspect Ratio
+        document.querySelectorAll('.ratio-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.remove('active-card'));
+            btn.classList.add('active-card');
+            state.ratio = btn.dataset.ratio;
+            renderCanvas(true);
+          });
+        });
 
-    /**
-     * Helper memilih font family (custom vs default template)
-     */
-    function resolveFont(role, fallbackStyle, sizePx, defaultFamily) {
-      const choice = role === 'main' ? state.mainFont : state.subFont;
-      if (choice === 'default') {
-        return `${fallbackStyle} ${sizePx}px ${defaultFamily}`;
-      }
-      const noItalic = ['Bebas Neue', 'Syne', 'Space Grotesk', 'Cinzel', 'JetBrains Mono', 'Caveat'];
-      const isBold = fallbackStyle.includes('700') || fallbackStyle.includes('800');
-      const style = fallbackStyle.includes('italic') && !noItalic.includes(choice) ? 'italic ' : '';
-      const weight = isBold ? '700 ' : (fallbackStyle.includes('600') ? '600 ' : (fallbackStyle.includes('500') ? '500 ' : '400 '));
-      return `${style}${weight}${sizePx}px '${choice}', sans-serif`;
-    }
+        // Quick Buttons
+        document.getElementById('addTextQuickBtn').addEventListener('click', addTextLayer);
+        document.getElementById('addTextCanvasBtn').addEventListener('click', addTextLayer);
+        document.getElementById('addTextPanelBtn').addEventListener('click', addTextLayer);
+        document.getElementById('deleteLayerCanvasBtn').addEventListener('click', () => {
+          if (selectedLayerId) deleteLayer(selectedLayerId);
+        });
+        document.getElementById('deleteTextLayerBtn').addEventListener('click', () => {
+          if (selectedLayerId) deleteLayer(selectedLayerId);
+        });
+        document.getElementById('deleteLogoLayerBtn').addEventListener('click', () => {
+          if (selectedLayerId) deleteLayer(selectedLayerId);
+        });
+        document.getElementById('deselectBtn').addEventListener('click', () => {
+          selectedLayerId = null;
+          renderLayerList();
+          syncSelectedLayerUI();
+          renderCanvas(true);
+        });
 
-    /**
-     * Gambar 6 Template Tipografi "Fixed Layout"
-     */
-    function drawTypographyTemplate(w, h, frame) {
-      const s = state.fontScale;
-      const c = state.textColor;
-      const isDarkText = c === '#141414';
-      const subtleColor = isDarkText ? 'rgba(20,20,20,0.68)' : 'rgba(255,255,255,0.75)';
+        // Upload Logo Sticker onto Canvas
+        document.getElementById('stickerLogoInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const layer = {
+                id: uid('logo'),
+                type: 'logo',
+                name: file.name.slice(0, 16),
+                img,
+                x: 0.5,
+                y: 0.80,
+                width: 220,
+                opacity: 0.92,
+              };
+              layers.push(layer);
+              selectedLayerId = layer.id;
+              switchTab('layer');
+              renderLayerList();
+              syncSelectedLayerUI();
+              renderCanvas(true);
+              showToast('Logo ditambahkan ke kanvas!');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
 
-      ctx.save();
-      ctx.textBaseline = 'middle';
+        // Background Photo Upload
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              sourceImage = img;
+              state.scale = 1;
+              state.posX = 0;
+              state.posY = 0;
+              syncSliders();
+              renderCanvas(true);
+              showToast('Foto latar berhasil dimuat!');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
 
-      // Shadow halus untuk teks agar tajam di atas foto
-      const applyShadow = (blur = 18, alpha = 0.45) => {
-        ctx.shadowColor = isDarkText ? 'rgba(255,255,255,0.2)' : `rgba(0,0,0,${alpha})`;
-        ctx.shadowBlur = blur;
-        ctx.shadowOffsetY = 3;
-      };
-      const clearShadow = () => {
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-      };
-
-      if (state.template === 'editorial') {
-        // 1. Minimalist Editorial
-        applyShadow(14, 0.35);
-        ctx.fillStyle = subtleColor;
-        ctx.font = `500 ${Math.round(24 * s)}px 'Inter', sans-serif`;
-        drawSpacedText((state.header || '').toUpperCase(), w / 2, h * 0.11, 7, 'center');
-
-        // Quote utama di tengah
-        applyShadow(24, 0.48);
-        ctx.fillStyle = c;
-        const quoteFont = resolveFont('main', 'italic 500', Math.round(62 * s), "'Playfair Display', serif");
-        const lines = wrapText(state.main, w * 0.80, quoteFont);
-        const lh = Math.round(80 * s);
-        const startY = h / 2 - ((lines.length - 1) * lh) / 2;
-        ctx.textAlign = 'center';
-        ctx.font = quoteFont;
-        lines.forEach((line, i) => ctx.fillText(line, w / 2, startY + i * lh));
-
-        // Garis tipis
-        clearShadow();
-        const lineY = startY + lines.length * lh - 10;
-        ctx.fillStyle = isDarkText ? 'rgba(20,20,20,0.4)' : 'rgba(255,255,255,0.5)';
-        ctx.fillRect(w / 2 - 48, lineY, 96, 2);
-
-        // Subteks
-        applyShadow(12, 0.4);
-        ctx.fillStyle = subtleColor;
-        ctx.font = resolveFont('sub', '400', Math.round(28 * s), "'Inter', sans-serif");
-        ctx.fillText(state.sub, w / 2, lineY + 52);
-
-        // Watermark bawah
-        ctx.font = `400 ${Math.round(24 * s)}px 'Space Mono', monospace`;
-        ctx.fillStyle = subtleColor;
-        ctx.fillText(state.footer, w / 2, h * 0.90);
-      }
-
-      else if (state.template === 'cinematic') {
-        // 2. Cinematic Subtitle
-        // Gradient bawah lembut agar subtitle film selalu kebaca
-        const grad = ctx.createLinearGradient(0, h * 0.65, 0, h);
-        grad.addColorStop(0, 'rgba(0,0,0,0)');
-        grad.addColorStop(1, 'rgba(0,0,0,0.55)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, h * 0.65, w, h * 0.35);
-
-        // Label film di atas
-        applyShadow(12, 0.5);
-        ctx.fillStyle = 'rgba(255,255,255,0.72)';
-        ctx.font = `400 ${Math.round(22 * s)}px 'Space Mono', monospace`;
-        drawSpacedText((state.header || '').toUpperCase(), w / 2, h * 0.08, 6, 'center');
-
-        // Subtitle kuning/putih di bawah
-        const subFont = resolveFont('main', '600', Math.round(44 * s), "'Inter', sans-serif");
-        const lines = wrapText(state.main, w * 0.84, subFont);
-        const lh = Math.round(58 * s);
-        const baseY = h * 0.81 - ((lines.length - 1) * lh) / 2;
-
-        ctx.textAlign = 'center';
-        ctx.font = subFont;
-        ctx.fillStyle = c === '#ffffff' ? '#f7d87c' : c;
-        applyShadow(12, 0.85);
-        lines.forEach((line, i) => ctx.fillText(line, w / 2, baseY + i * lh));
-
-        // Subteks kecil di bawah subtitle
-        ctx.font = resolveFont('sub', '400', Math.round(24 * s), "'Inter', sans-serif");
-        ctx.fillStyle = 'rgba(255,255,255,0.78)';
-        ctx.fillText(state.sub, w / 2, h * 0.90);
-
-        ctx.font = `400 ${Math.round(20 * s)}px 'Space Mono', monospace`;
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.fillText(state.footer, w / 2, h * 0.945);
-      }
-
-      else if (state.template === 'poetic') {
-        // 3. Poetic Reflection (ruang atas/tengah)
-        applyShadow(20, 0.42);
-        ctx.fillStyle = c;
-        const pFont = resolveFont('main', '400', Math.round(68 * s), "'Instrument Serif', serif");
-        const lines = wrapText(state.main, w * 0.82, pFont);
-        const lh = Math.round(78 * s);
-        const startY = h * 0.24;
-        ctx.textAlign = 'center';
-        ctx.font = pFont;
-        lines.forEach((line, i) => ctx.fillText(line, w / 2, startY + i * lh));
-
-        ctx.fillStyle = subtleColor;
-        ctx.font = resolveFont('sub', 'italic 400', Math.round(30 * s), "'Playfair Display', serif");
-        ctx.fillText(state.sub, w / 2, startY + lines.length * lh + 26);
-
-        ctx.font = `400 ${Math.round(22 * s)}px 'Inter', sans-serif`;
-        drawSpacedText((state.footer || '').toUpperCase(), w / 2, h * 0.91, 4, 'center');
-      }
-
-      else if (state.template === 'magazine') {
-        // 4. Bold Magazine Cover
-        const gradTop = ctx.createLinearGradient(0, 0, 0, h * 0.35);
-        gradTop.addColorStop(0, 'rgba(0,0,0,0.45)');
-        gradTop.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gradTop;
-        ctx.fillRect(0, 0, w, h * 0.35);
-
-        const gradBot = ctx.createLinearGradient(0, h * 0.55, 0, h);
-        gradBot.addColorStop(0, 'rgba(0,0,0,0)');
-        gradBot.addColorStop(1, 'rgba(0,0,0,0.62)');
-        ctx.fillStyle = gradBot;
-        ctx.fillRect(0, h * 0.55, w, h * 0.45);
-
-        // Header cover atas
-        applyShadow(12, 0.45);
-        ctx.fillStyle = c;
-        ctx.font = `700 ${Math.round(24 * s)}px 'Inter', sans-serif`;
-        ctx.textAlign = 'left';
-        ctx.fillText((state.header || '').toUpperCase(), 76, 92);
-        ctx.textAlign = 'right';
-        ctx.font = `400 ${Math.round(22 * s)}px 'Space Mono', monospace`;
-        ctx.fillText(state.footer, w - 76, 92);
-
-        // Judul besar bold bawah
-        ctx.textAlign = 'left';
-        const titleFont = resolveFont('main', '800', Math.round(66 * s), "'Syne', sans-serif");
-        const lines = wrapText(state.main, w - 152, titleFont);
-        const lh = Math.round(74 * s);
-        const startY = h - 180 - (lines.length - 1) * lh;
-        ctx.font = titleFont;
-        ctx.fillStyle = c;
-        applyShadow(20, 0.55);
-        lines.forEach((line, i) => ctx.fillText(line, 76, startY + i * lh));
-
-        // Subteks rapi di bawah judul
-        ctx.font = resolveFont('sub', '400', Math.round(30 * s), "'Inter', sans-serif");
-        ctx.fillStyle = subtleColor;
-        ctx.fillText(state.sub, 76, h - 102);
-      }
-
-      else if (state.template === 'polaroid') {
-        // 5. Retro Polaroid / Frame
-        clearShadow();
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#1f2937';
-        const pFont = resolveFont('main', 'italic 500', Math.round(38 * s), "'Playfair Display', serif");
-        const lines = wrapText(state.main, w - 180, pFont).slice(0, 2);
-        const baseY = frame.y + frame.h + 74;
-        ctx.font = pFont;
-        lines.forEach((line, i) => ctx.fillText(line, w / 2, baseY + i * Math.round(46 * s)));
-
-        ctx.fillStyle = '#6b7280';
-        ctx.font = resolveFont('sub', '400', Math.round(22 * s), "'Space Mono', monospace");
-        ctx.fillText(state.footer, w / 2, h - 54);
-      }
-
-      else if (state.template === 'lyric') {
-        // 6. Lyric / Note Card (Frosted Glass Dark Card)
-        clearShadow();
-        const cardW = w * 0.82;
-        const mainFont = resolveFont('main', '500', Math.round(44 * s), "'Inter', sans-serif");
-        const lines = wrapText(state.main, cardW - 100, mainFont);
-        const lh = Math.round(60 * s);
-        const cardH = Math.max(260, lines.length * lh + 170);
-        const cardX = (w - cardW) / 2;
-        const cardY = (h - cardH) / 2;
-
-        // Gambar rounded rectangle card
-        ctx.save();
-        ctx.beginPath();
-        const r = 32;
-        ctx.moveTo(cardX + r, cardY);
-        ctx.arcTo(cardX + cardW, cardY, cardX + cardW, cardY + cardH, r);
-        ctx.arcTo(cardX + cardW, cardY + cardH, cardX, cardY + cardH, r);
-        ctx.arcTo(cardX, cardY + cardH, cardX, cardY, r);
-        ctx.arcTo(cardX, cardY, cardX + cardW, cardY, r);
-        ctx.closePath();
-
-        ctx.fillStyle = 'rgba(12, 16, 22, 0.58)';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.stroke();
-        ctx.restore();
-
-        // Header kecil dalam card
-        ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.font = `600 ${Math.round(20 * s)}px 'Space Mono', monospace`;
-        ctx.fillText((state.header || '').toUpperCase(), cardX + 52, cardY + 52);
-
-        // Teks utama
-        ctx.fillStyle = c;
-        ctx.font = mainFont;
-        const textStartY = cardY + 118;
-        lines.forEach((line, i) => ctx.fillText(line, cardX + 52, textStartY + i * lh));
-
-        // Footer kecil dalam card
-        ctx.fillStyle = subtleColor;
-        ctx.font = resolveFont('sub', '400', Math.round(24 * s), "'Inter', sans-serif");
-        ctx.fillText(state.sub || state.footer, cardX + 52, cardY + cardH - 46);
-      }
-
-      ctx.restore();
-    }
-
-    /**
-     * Tampilkan notifikasi toast singkat
-     */
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden', 'toast-show');
-      void toast.offsetWidth;
-      toast.classList.add('toast-show');
-      setTimeout(() => toast.classList.add('hidden'), 2400);
-    }
-
-    /**
-     * Ekspor Canvas ke file PNG resolusi tinggi
-     */
-    async function exportPNG() {
-      await Promise.all([
-        ensureFontLoaded(state.mainFont),
-        ensureFontLoaded(state.subFont),
-      ]);
-      renderCanvas();
-      const link = document.createElement('a');
-      const timestamp = new Date().toISOString().slice(0, 10);
-      link.download = `gaboot-${state.ratio}-${state.template}-${timestamp}.png`;
-      link.href = canvas.toDataURL('image/png', 1.0);
-      link.click();
-      showToast('PNG resolusi tinggi berhasil diunduh!');
-    }
-
-    /* =====================================================================
-       EVENT LISTENERS
-    ===================================================================== */
-
-    // Navigasi Tab
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
-        btn.classList.add('active');
-        document.getElementById(`tab-${target}`).classList.remove('hidden');
-      });
-    });
-
-    // Pilihan Rasio
-    document.querySelectorAll('.ratio-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.ratio = btn.dataset.ratio;
-        renderCanvas();
-      });
-    });
-
-    // Upload Foto
-    document.getElementById('imageInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          sourceImage = img;
+        const resetFraming = () => {
           state.scale = 1;
           state.posX = 0;
           state.posY = 0;
           syncSliders();
-          renderCanvas();
-          showToast('Foto berhasil dimuat!');
+          renderCanvas(true);
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+        document.getElementById('centerImgBtn').addEventListener('click', resetFraming);
+        document.getElementById('quickResetBtn').addEventListener('click', resetFraming);
 
-    // Preset Color Grading
-    document.querySelectorAll('.preset-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-        state.preset = card.dataset.preset;
-        const p = BUILTIN_PRESETS[state.preset];
-        if (p) applyPresetValues(p);
-      });
-    });
+        // Background & Tone Sliders
+        const bind = (id, key, fn) => {
+          const el = document.getElementById(`ctrl-${id}`);
+          if (!el) return;
+          el.addEventListener('input', () => {
+            const raw = Number(el.value);
+            state[key] = fn ? fn(raw) : raw;
+            syncSliders();
+            renderCanvas(true);
+          });
+        };
+        bind('scale', 'scale', (v) => v / 100);
+        bind('posX', 'posX');
+        bind('posY', 'posY');
+        bind('overlayPhoto', 'overlay');
+        bind('overlayPreset', 'overlay');
+        bind('exposure', 'exposure');
+        bind('contrast', 'contrast');
+        bind('saturation', 'saturation');
+        bind('warmth', 'warmth');
+        bind('fade', 'fade');
+        bind('grain', 'grain');
+        bind('vignette', 'vignette');
 
-    // Simpan Custom Preset
-    document.getElementById('savePresetBtn').addEventListener('click', () => {
-      const nameInput = document.getElementById('customPresetName');
-      const name = nameInput.value.trim();
-      if (!name) {
-        showToast('Masukkan nama preset terlebih dahulu');
-        return;
-      }
-      const id = 'custom_' + Date.now();
-      const newPreset = {
-        id,
-        name,
-        values: {
-          exposure: state.exposure,
-          contrast: state.contrast,
-          saturation: state.saturation,
-          warmth: state.warmth,
-          fade: state.fade,
-          grain: state.grain,
-          vignette: state.vignette,
-        },
-      };
-      customPresets.push(newPreset);
-      saveCustomPresets();
-      state.preset = id;
-      nameInput.value = '';
-      document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
-      renderCustomPresetCards();
-      showToast(`Preset "${name}" disimpan!`);
-    });
+        // Selected Text Layer Controls
+        document.getElementById('layerTextInput').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.text = e.target.value;
+          renderLayerList();
+          renderCanvas(true);
+        });
+        document.getElementById('layerFontSelect').addEventListener('change', async (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.font = e.target.value;
+          await ensureFontLoaded(l.font);
+          renderCanvas(true);
+        });
+        document.querySelectorAll('.align-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+            if (!l) return;
+            l.align = btn.dataset.align;
+            syncSelectedLayerUI();
+            renderCanvas(true);
+          });
+        });
+        document.getElementById('ctrl-layerSize').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.size = Number(e.target.value);
+          document.getElementById('val-layerSize').textContent = `${l.size}px`;
+          renderCanvas(true);
+        });
+        document.getElementById('ctrl-layerSpacing').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.spacing = Number(e.target.value);
+          document.getElementById('val-layerSpacing').textContent = `${l.spacing}`;
+          renderCanvas(true);
+        });
+        document.getElementById('ctrl-layerOpacity').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.opacity = Number(e.target.value) / 100;
+          document.getElementById('val-layerOpacity').textContent = `${e.target.value}%`;
+          renderCanvas(true);
+        });
+        document.getElementById('layerColorInput').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.color = e.target.value;
+          document.getElementById('layerColorHex').textContent = e.target.value;
+          renderCanvas(true);
+        });
+        document.getElementById('layerItalicCheck').addEventListener('change', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.italic = e.target.checked;
+          renderCanvas(true);
+        });
+        document.getElementById('layerShadowCheck').addEventListener('change', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+          if (!l) return;
+          l.shadow = e.target.checked;
+          renderCanvas(true);
+        });
 
-    // Export Presets JSON
-    document.getElementById('exportPresetsBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(customPresets, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'gaboot-custom-presets.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON preset diunduh');
-    });
+        // Selected Logo Layer Controls
+        document.getElementById('ctrl-logoWidth').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'logo');
+          if (!l) return;
+          l.width = Number(e.target.value);
+          document.getElementById('val-logoWidth').textContent = `${l.width}px`;
+          renderCanvas(true);
+        });
+        document.getElementById('ctrl-logoOpacity').addEventListener('input', (e) => {
+          const l = layers.find((x) => x.id === selectedLayerId && x.type === 'logo');
+          if (!l) return;
+          l.opacity = Number(e.target.value) / 100;
+          document.getElementById('val-logoOpacity').textContent = `${e.target.value}%`;
+          renderCanvas(true);
+        });
 
-    // Import Presets JSON
-    document.getElementById('importPresetsInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Invalid format');
-          const valid = parsed.filter((p) => p && p.name && p.values);
-          customPresets = [...customPresets, ...valid.map((p, i) => ({ ...p, id: 'custom_' + Date.now() + '_' + i }))];
-          saveCustomPresets();
-          renderCustomPresetCards();
-          showToast(`${valid.length} preset berhasil diimpor!`);
-        } catch (err) {
-          showToast('File JSON preset tidak valid');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
+        // Custom Font Upload
+        document.getElementById('customFontInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const name = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[^a-zA-Z0-9\s_-]/g, '').trim() || 'CustomFont';
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const dataUrl = ev.target.result;
+            const ok = await registerFont(name, dataUrl);
+            if (!ok) return;
+            if (!customFonts.some((f) => f.name === name)) {
+              customFonts.push({ name, dataUrl });
+              try {
+                localStorage.setItem(LS_FONTS_KEY, JSON.stringify(customFonts));
+                showToast(`Font "${name}" ditambahkan!`);
+              } catch (err) {
+                showToast(`Font "${name}" aktif (memori lokal penuh)`);
+              }
+            }
+            renderCustomFonts();
+            const l = layers.find((x) => x.id === selectedLayerId && x.type === 'text');
+            if (l) {
+              l.font = name;
+              document.getElementById('layerFontSelect').value = name;
+            }
+            renderCanvas(true);
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
 
-    // Upload Custom Font (.ttf, .otf, .woff, .woff2)
-    document.getElementById('customFontInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const fontName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[^a-zA-Z0-9\s_-]/g, '').trim() || 'CustomFont';
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const dataUrl = ev.target.result;
-        const ok = await registerCustomFont(fontName, dataUrl);
-        if (!ok) return;
-        if (!customFonts.some((f) => f.name === fontName)) {
-          customFonts.push({ name: fontName, dataUrl });
-          try {
-            localStorage.setItem(LS_FONTS_KEY, JSON.stringify(customFonts));
-            showToast(`Font "${fontName}" siap dipakai & tersimpan!`);
-          } catch (quotaErr) {
-            showToast(`Font "${fontName}" aktif (terlalu besar untuk disimpan permanen)`);
+        // Built-in Presets
+        document.querySelectorAll('#builtinPresetGrid .preset-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active-card'));
+            card.classList.add('active-card');
+            state.preset = card.dataset.preset;
+            applyPresetValues(BUILTIN_PRESETS[state.preset] || BUILTIN_PRESETS.original);
+          });
+        });
+
+        // Save Custom Preset
+        document.getElementById('savePresetBtn').addEventListener('click', () => {
+          const inp = document.getElementById('customPresetName');
+          const name = inp.value.trim();
+          if (!name) return showToast('Isi nama preset dulu');
+          const id = 'custom_' + Date.now();
+          customPresets.push({
+            id,
+            name,
+            values: {
+              exposure: state.exposure,
+              contrast: state.contrast,
+              saturation: state.saturation,
+              warmth: state.warmth,
+              fade: state.fade,
+              grain: state.grain,
+              vignette: state.vignette,
+            },
+          });
+          try { localStorage.setItem(LS_PRESETS_KEY, JSON.stringify(customPresets)); } catch (err) {}
+          state.preset = id;
+          inp.value = '';
+          document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active-card'));
+          renderCustomPresets();
+          showToast(`Preset "${name}" disimpan!`);
+        });
+
+        // Export / Import Presets JSON
+        document.getElementById('exportPresetsBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(customPresets, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'gaboot-presets.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('File JSON preset diunduh');
+        });
+        document.getElementById('importPresetsInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!Array.isArray(parsed)) throw new Error();
+              const valid = parsed.filter((p) => p && p.name && p.values);
+              customPresets = [...customPresets, ...valid.map((p, i) => ({ ...p, id: `custom_${Date.now()}_${i}` }))];
+              try { localStorage.setItem(LS_PRESETS_KEY, JSON.stringify(customPresets)); } catch (err) {}
+              renderCustomPresets();
+              showToast(`${valid.length} preset diimpor!`);
+            } catch (err) {
+              showToast('File JSON tidak valid');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // DIRECT MANIPULATION ON CANVAS (Mouse & Touch)
+        let dragMode = null; // 'move-layer' | 'resize-layer' | 'pan-bg'
+        let startPt = { x: 0, y: 0 };
+        let orig = {};
+        let lastTapTime = 0;
+
+        const onPointerDown = (clientX, clientY) => {
+          const pt = getCanvasPoint(clientX, clientY);
+          startPt = pt;
+
+          // 1. Check resize handle of currently selected layer
+          if (selectedLayerId && layerBoxes.has(selectedLayerId)) {
+            const b = layerBoxes.get(selectedLayerId);
+            if (Math.hypot(pt.x - b.hx, pt.y - b.hy) <= 38) {
+              const l = layers.find((x) => x.id === selectedLayerId);
+              if (l) {
+                dragMode = 'resize-layer';
+                orig = { size: l.size || 52, width: l.width || 200 };
+                return;
+              }
+            }
           }
+
+          // 2. Hit test layers top-to-bottom
+          let hit = null;
+          for (let i = layers.length - 1; i >= 0; i--) {
+            const l = layers[i];
+            const b = layerBoxes.get(l.id);
+            if (b && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+              hit = l;
+              break;
+            }
+          }
+
+          if (hit) {
+            const now = Date.now();
+            const isDoubleTap = selectedLayerId === hit.id && (now - lastTapTime < 340);
+            lastTapTime = now;
+            selectedLayerId = hit.id;
+            renderLayerList();
+            syncSelectedLayerUI();
+            if (isDoubleTap && hit.type === 'text') {
+              switchTab('layer');
+              document.getElementById('layerTextInput').focus();
+            }
+            dragMode = 'move-layer';
+            orig = { x: hit.x, y: hit.y };
+            renderCanvas(true);
+            return;
+          }
+
+          // 3. Empty background -> deselect & pan background photo
+          selectedLayerId = null;
+          renderLayerList();
+          syncSelectedLayerUI();
+          dragMode = 'pan-bg';
+          orig = { posX: state.posX, posY: state.posY };
+          renderCanvas(true);
+        };
+
+        const onPointerMove = (clientX, clientY) => {
+          if (!dragMode) return;
+          const pt = getCanvasPoint(clientX, clientY);
+          const dx = pt.x - startPt.x;
+          const dy = pt.y - startPt.y;
+
+          if (dragMode === 'move-layer') {
+            const l = layers.find((x) => x.id === selectedLayerId);
+            if (!l) return;
+            let nx = Math.max(0.03, Math.min(0.97, orig.x + dx / canvas.width));
+            let ny = Math.max(0.03, Math.min(0.97, orig.y + dy / canvas.height));
+
+            // Soft center snapping
+            snapXActive = Math.abs(nx - 0.5) < 0.022;
+            snapYActive = Math.abs(ny - 0.5) < 0.018;
+            if (snapXActive) nx = 0.5;
+            if (snapYActive) ny = 0.5;
+
+            l.x = nx;
+            l.y = ny;
+            renderCanvas(true);
+          } else if (dragMode === 'resize-layer') {
+            const l = layers.find((x) => x.id === selectedLayerId);
+            if (!l) return;
+            if (l.type === 'text') {
+              l.size = Math.max(16, Math.min(160, Math.round(orig.size + (dx + dy) * 0.14)));
+            } else {
+              l.width = Math.max(48, Math.min(760, Math.round(orig.width + (dx + dy) * 0.5)));
+            }
+            syncSelectedLayerUI();
+            renderCanvas(true);
+          } else if (dragMode === 'pan-bg') {
+            state.posX = Math.max(-100, Math.min(100, Math.round(orig.posX + dx * 0.22)));
+            state.posY = Math.max(-100, Math.min(100, Math.round(orig.posY + dy * 0.22)));
+            syncSliders();
+            renderCanvas(true);
+          }
+        };
+
+        const onPointerUp = () => {
+          dragMode = null;
+          snapXActive = false;
+          snapYActive = false;
+          renderCanvas(true);
+        };
+
+        canvas.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (dragMode && e.touches[0]) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', onPointerUp);
+
+        // Scroll wheel to zoom background photo
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.08 : -0.08;
+          state.scale = Math.max(1, Math.min(3, +(state.scale + delta).toFixed(2)));
+          syncSliders();
+          renderCanvas(true);
+        }, { passive: false });
+
+        // Export PNG
+        document.getElementById('exportBtn').addEventListener('click', exportPNG);
+        document.getElementById('exportBtnTop').addEventListener('click', exportPNG);
+
+        syncSliders();
+        renderCanvas(true);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => renderCanvas(true));
         }
-        renderCustomFontList();
-        state.mainFont = fontName;
-        document.getElementById('font-main-select').value = fontName;
-        renderCanvas();
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    });
-    });
-
-    // Template Tipografi
-    document.querySelectorAll('.template-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('.template-card').forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-        state.template = card.dataset.template;
-        renderCanvas();
-      });
-    });
-
-    // Sliders Binding
-    function bindSlider(id, stateKey, transform, format, mirrorId) {
-      const el = document.getElementById(id);
-      const valEl = document.getElementById(id.replace('ctrl-', 'val-'));
-      el.addEventListener('input', () => {
-        const raw = Number(el.value);
-        state[stateKey] = transform ? transform(raw) : raw;
-        if (valEl) valEl.textContent = format(raw);
-        if (mirrorId) {
-          const m = document.getElementById(mirrorId);
-          const mVal = document.getElementById(mirrorId.replace('ctrl-', 'val-'));
-          if (m) m.value = raw;
-          if (mVal) mVal.textContent = format(raw);
-        }
-        renderCanvas();
-      });
-    }
-
-    bindSlider('ctrl-scale', 'scale', (v) => v / 100, (v) => `${v}%`);
-    bindSlider('ctrl-posX', 'posX', null, (v) => `${v}`);
-    bindSlider('ctrl-posY', 'posY', null, (v) => `${v}`);
-    bindSlider('ctrl-overlay', 'overlay', null, (v) => `${v}%`, 'ctrl-overlay2');
-    bindSlider('ctrl-overlay2', 'overlay', null, (v) => `${v}%`, 'ctrl-overlay');
-    bindSlider('ctrl-exposure', 'exposure', null, (v) => (v > 0 ? `+${v}` : `${v}`));
-    bindSlider('ctrl-contrast', 'contrast', null, (v) => (v > 0 ? `+${v}` : `${v}`));
-    bindSlider('ctrl-saturation', 'saturation', null, (v) => (v > 0 ? `+${v}` : `${v}`));
-    bindSlider('ctrl-warmth', 'warmth', null, (v) => (v > 0 ? `+${v}` : `${v}`));
-    bindSlider('ctrl-fade', 'fade', null, (v) => `${v}%`);
-    bindSlider('ctrl-grain', 'grain', null, (v) => `${v}%`);
-    bindSlider('ctrl-vignette', 'vignette', null, (v) => `${v}%`);
-
-    function syncSliders() {
-      document.getElementById('ctrl-scale').value = Math.round(state.scale * 100);
-      document.getElementById('val-scale').textContent = `${Math.round(state.scale * 100)}%`;
-      document.getElementById('ctrl-posX').value = state.posX;
-      document.getElementById('val-posX').textContent = `${state.posX}`;
-      document.getElementById('ctrl-posY').value = state.posY;
-      document.getElementById('val-posY').textContent = `${state.posY}`;
-      document.getElementById('ctrl-overlay').value = state.overlay;
-      document.getElementById('val-overlay').textContent = `${state.overlay}%`;
-      document.getElementById('ctrl-overlay2').value = state.overlay;
-      document.getElementById('val-overlay2').textContent = `${state.overlay}%`;
-      document.getElementById('ctrl-exposure').value = state.exposure;
-      document.getElementById('val-exposure').textContent = state.exposure > 0 ? `+${state.exposure}` : `${state.exposure}`;
-      document.getElementById('ctrl-contrast').value = state.contrast;
-      document.getElementById('val-contrast').textContent = state.contrast > 0 ? `+${state.contrast}` : `${state.contrast}`;
-      document.getElementById('ctrl-saturation').value = state.saturation;
-      document.getElementById('val-saturation').textContent = state.saturation > 0 ? `+${state.saturation}` : `${state.saturation}`;
-      document.getElementById('ctrl-warmth').value = state.warmth;
-      document.getElementById('val-warmth').textContent = state.warmth > 0 ? `+${state.warmth}` : `${state.warmth}`;
-      document.getElementById('ctrl-fade').value = state.fade;
-      document.getElementById('val-fade').textContent = `${state.fade}%`;
-      document.getElementById('ctrl-grain').value = state.grain;
-      document.getElementById('val-grain').textContent = `${state.grain}%`;
-      document.getElementById('ctrl-vignette').value = state.vignette;
-      document.getElementById('val-vignette').textContent = `${state.vignette}%`;
-    }
-
-    // Center Image Button
-    document.getElementById('centerImgBtn').addEventListener('click', () => {
-      state.scale = 1;
-      state.posX = 0;
-      state.posY = 0;
-      syncSliders();
-      renderCanvas();
-    });
-
-    // Quick Reset Button
-    document.getElementById('quickResetBtn').addEventListener('click', () => {
-      state.preset = 'original';
-      state.scale = 1;
-      state.posX = 0;
-      state.posY = 0;
-      state.exposure = 0;
-      state.contrast = 0;
-      state.saturation = 0;
-      state.warmth = 0;
-      state.fade = 0;
-      state.overlay = 25;
-      state.grain = 12;
-      state.vignette = 25;
-      document.querySelectorAll('.preset-card').forEach((c) => c.classList.toggle('active', c.dataset.preset === 'original'));
-      syncSliders();
-      renderCanvas();
-      showToast('Pengaturan foto & preset direset');
-    });
-
-    // Drag / Pan langsung di atas Canvas (Mouse & Touch)
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let startPosX = 0;
-    let startPosY = 0;
-
-    function startDrag(clientX, clientY) {
-      isDragging = true;
-      dragStartX = clientX;
-      dragStartY = clientY;
-      startPosX = state.posX;
-      startPosY = state.posY;
-    }
-
-    function moveDrag(clientX, clientY) {
-      if (!isDragging) return;
-      const dx = clientX - dragStartX;
-      const dy = clientY - dragStartY;
-      state.posX = Math.max(-100, Math.min(100, Math.round(startPosX + dx * 0.45)));
-      state.posY = Math.max(-100, Math.min(100, Math.round(startPosY + dy * 0.45)));
-      syncSliders();
-      renderCanvas();
-    }
-
-    function endDrag() {
-      isDragging = false;
-    }
-
-    canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
-    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
-    window.addEventListener('mouseup', endDrag);
-
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    window.addEventListener('touchmove', (e) => {
-      if (isDragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    window.addEventListener('touchend', endDrag);
-
-    // Input Teks
-    ['header', 'main', 'sub', 'footer'].forEach((key) => {
-      document.getElementById(`txt-${key}`).addEventListener('input', (e) => {
-        state[key] = e.target.value;
-        renderCanvas();
-      });
-    });
-
-    // Pilihan Warna Teks
-    document.querySelectorAll('.color-dot').forEach((dot) => {
-      dot.addEventListener('click', () => {
-        document.querySelectorAll('.color-dot').forEach((d) => {
-    // Pilihan Font Teks Utama
-    document.getElementById('font-main-select').addEventListener('change', async (e) => {
-      state.mainFont = e.target.value;
-      await ensureFontLoaded(state.mainFont);
-      renderCanvas();
-    });
-
-    // Pilihan Font Subteks
-    document.getElementById('font-sub-select').addEventListener('change', async (e) => {
-      state.subFont = e.target.value;
-      await ensureFontLoaded(state.subFont);
-      renderCanvas();
-    });
-
-    // Slider Ukuran Teks Utama (50% - 150%)
-    document.getElementById('ctrl-fontScale').addEventListener('input', (e) => {
-      const raw = Number(e.target.value);
-      state.fontScale = raw / 100;
-      document.getElementById('val-fontScale').textContent = `${raw}%`;
-      renderCanvas();
-    });
-
-    // Tombol Export PNG
-    document.getElementById('exportBtn').addEventListener('click', exportPNG);
-    document.getElementById('exportBtnTop').addEventListener('click', exportPNG);
-
-    // Render awal & pastikan Google Fonts sudah termuat
-    window.addEventListener('load', () => {
-      loadCustomPresets();
-      loadCustomFontsFromStorage().then(() => renderCanvas());
-      renderCanvas();
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => renderCanvas());
       }
-    });
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
   </script>
 </body>
 </html>
