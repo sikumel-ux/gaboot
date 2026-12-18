@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gaboot — Typography & Preset Studio</title>
+
+  <!-- PWA Meta & Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gaboot" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#0b0f19',
+            panel: '#111827',
+            card: '#161f33',
+            accent: '#38bdf8'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0b0f19;
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+    }
+    .canvas-wrap {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.035) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.035) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-panel/95 backdrop-blur border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="headerLogoBtn" type="button" title="Ganti Logo Header" class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 overflow-hidden flex items-center justify-center shrink-0 hover:border-accent/60 transition">
+        <img id="headerLogoImg" alt="Logo" class="w-full h-full object-cover hidden" />
+        <span id="headerLogoFallback" class="font-extrabold text-sm text-accent">GB</span>
+      </button>
+      <input id="headerLogoInput" type="file" accept="image/*" class="hidden" />
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-extrabold tracking-tight text-base leading-none text-white">GABOOT</h1>
+          <span id="pwaStatusBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PWA</span>
+        </div>
+        <p class="text-[11px] text-slate-400 truncate">Typography &amp; Preset Studio</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="installPwaBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition">
+        Install App
+      </button>
+      <button id="resetLogoBtn" type="button" title="Reset Logo Header" class="hidden px-2 py-1.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">
+        Reset Logo
+      </button>
+      <button id="exportBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-accent text-slate-950 hover:bg-sky-300 transition">
+        Export PNG
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4 max-w-7xl w-full mx-auto">
+
+    <!-- Preview Canvas Column -->
+    <section class="lg:col-span-7 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-panel border border-white/10 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-1.5">
+          <button data-ratio="9:16" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-accent text-slate-950">9:16</button>
+          <button data-ratio="4:5" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">4:5</button>
+          <button data-ratio="1:1" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">1:1</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="uploadPhotoBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white">Upload Foto</button>
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+          <button id="addTextBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white">+ Teks</button>
+          <button id="addStickerBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white">+ Logo</button>
+          <input id="stickerInput" type="file" accept="image/*" class="hidden" />
+        </div>
+      </div>
+
+      <div class="canvas-wrap rounded-2xl border border-white/10 p-3 sm:p-5 flex items-center justify-center min-h-[380px] sm:min-h-[520px]">
+        <div id="stageBox" class="relative w-full max-w-[380px] aspect-[9/16] rounded-xl overflow-hidden shadow-2xl bg-slate-900 select-none touch-none">
+          <canvas id="editorCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
+        <span>Drag layer untuk pindah • Drag sudut untuk resize • Double-click teks untuk edit</span>
+        <span id="activePresetLabel" class="text-sky-300 font-medium">Original</span>
+      </div>
+    </section>
+
+    <!-- Controls Column -->
+    <section class="lg:col-span-5 bg-panel border border-white/10 rounded-2xl flex flex-col overflow-hidden">
+      <!-- Tabs -->
+      <div class="grid grid-cols-4 border-b border-white/10 text-xs font-semibold">
+        <button data-tab="presets" class="tab-btn py-3 text-accent border-b-2 border-accent bg-white/[0.03]">Presets (45)</button>
+        <button data-tab="templates" class="tab-btn py-3 text-slate-400 hover:text-white">Templates</button>
+        <button data-tab="layers" class="tab-btn py-3 text-slate-400 hover:text-white">Layers</button>
+        <button data-tab="photo" class="tab-btn py-3 text-slate-400 hover:text-white">Foto &amp; Font</button>
+      </div>
+
+      <div class="p-3.5 space-y-3 overflow-y-auto max-h-[650px]">
+        <!-- Tab: Presets -->
+        <div id="tab-presets" class="tab-panel space-y-3">
+          <div class="flex gap-2">
+            <input id="presetSearch" type="text" placeholder="Cari preset (01, CCD, Portra, Noir...)" class="flex-1 bg-card border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-accent" />
+            <button id="resetPresetBtn" type="button" class="px-3 py-2 rounded-lg text-xs bg-white/5 hover:bg-white/10 border border-white/10">Original</button>
+          </div>
+
+          <!-- Preset Intensity Slider -->
+          <div class="bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
+            <span class="text-[11px] font-semibold text-slate-300 whitespace-nowrap">Intensity</span>
+            <input id="presetIntensity" type="range" min="0" max="1" step="0.05" value="1" class="flex-1 accent-sky-400" />
+            <span id="presetIntensityVal" class="text-[11px] font-mono text-accent w-9 text-right">100%</span>
+          </div>
+
+          <div id="presetCatBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
+
+          <!-- Custom Preset Creator -->
+          <details class="bg-card border border-white/10 rounded-xl p-3">
+            <summary class="text-xs font-bold text-white cursor-pointer">Custom Preset &amp; Backup JSON</summary>
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <label class="space-y-1">
+                  <span class="text-slate-400">Exposure</span>
+                  <input id="slExp" type="range" min="0.6" max="1.45" step="0.02" value="1" class="w-full" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-slate-400">Contrast</span>
+                  <input id="slCon" type="range" min="0.6" max="1.65" step="0.02" value="1" class="w-full" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-slate-400">Saturation</span>
+                  <input id="slSat" type="range" min="0" max="1.9" step="0.02" value="1" class="w-full" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-slate-400">Warmth</span>
+                  <input id="slWarm" type="range" min="-50" max="50" step="1" value="0" class="w-full" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-slate-400">Matte / Fade</span>
+                  <input id="slFade" type="range" min="0" max="0.38" step="0.01" value="0" class="w-full" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-slate-400">Grain</span>
+                  <input id="slGrain" type="range" min="0" max="0.28" step="0.01" value="0" class="w-full" />
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button id="saveCustomPresetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-accent text-slate-950 font-semibold">Simpan Preset</button>
+                <button id="exportPresetsJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15">Export JSON</button>
+                <button id="importPresetsJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15">Import JSON</button>
+                <input id="presetsJsonInput" type="file" accept="application/json" class="hidden" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Tab: Templates -->
+        <div id="tab-templates" class="tab-panel hidden space-y-2">
+          <p class="text-xs text-slate-400">Pilih tata letak tipografi (tidak menghapus logo yang kamu tambahkan).</p>
+          <div id="templateList" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Tab: Layers -->
+        <div id="tab-layers" class="tab-panel hidden space-y-3">
+          <div id="layerList" class="space-y-1.5"></div>
+          <div id="layerEditor" class="bg-card border border-white/10 rounded-xl p-3 space-y-2.5 text-xs">
+            <div class="font-bold text-white">Edit Layer Terpilih</div>
+            <div id="textControls" class="space-y-2">
+              <input id="layerTextInput" type="text" placeholder="Isi teks..." class="w-full bg-panel border border-white/10 rounded-lg px-2.5 py-1.5 text-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="layerFontSelect" class="bg-panel border border-white/10 rounded-lg px-2 py-1.5 text-white">
+                  <option value="Inter">Inter</option>
+                  <option value="Bebas Neue">Bebas Neue</option>
+                  <option value="Playfair Display">Playfair Display</option>
+                  <option value="Cormorant Garamond">Cormorant Garamond</option>
+                  <option value="Space Mono">Space Mono</option>
+                </select>
+                <input id="layerColorInput" type="color" value="#ffffff" class="w-full h-8 bg-panel border border-white/10 rounded-lg px-1" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span class="text-slate-400">Ukuran</span>
+                <input id="layerScaleInput" type="range" min="0.3" max="2.6" step="0.05" value="1" class="w-full" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-400">Opacity</span>
+                <input id="layerOpacityInput" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full" />
+              </label>
+            </div>
+            <button id="deleteLayerBtn" type="button" class="w-full py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30">
+              Hapus Layer
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab: Photo & Font -->
+        <div id="tab-photo" class="tab-panel hidden space-y-3 text-xs">
+          <div class="bg-card border border-white/10 rounded-xl p-3 space-y-2.5">
+            <div class="font-bold text-white">Zoom &amp; Posisi Foto</div>
+            <label class="block space-y-1">
+              <span class="text-slate-400">Zoom Foto</span>
+              <input id="photoZoomInput" type="range" min="1" max="3" step="0.02" value="1" class="w-full" />
+            </label>
+            <button id="resetPhotoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15">Reset Zoom &amp; Posisi</button>
+          </div>
+
+          <div class="bg-card border border-white/10 rounded-xl p-3 space-y-2">
+            <div class="font-bold text-white">Upload Font Kustom (.ttf, .otf, .woff, .woff2)</div>
+            <input id="fontFileInput" type="file" accept=".ttf,.otf,.woff,.woff2" class="block w-full text-slate-300" />
+            <div id="customFontsList" class="text-slate-400 space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-3 px-4 text-center text-xs text-slate-400">
+    <a href="https://kopitalis.web.id" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition">2026 © kopitalis.web.id</a>
+  </footer>
+
+  <script>
+    (() => {
+      const STORAGE = {
+        LOGO: 'gaboot_header_logo_v1',
+        CUSTOM_PRESETS: 'gaboot_custom_presets_v1'
+      };
+
+      // Tuned Lightroom-style presets with true split-toning (sh = shadows, hi = highlights)
+      const BASE_PRESETS = [
+        { id: '01', name: '01. CANON IXUS 2005', cat: 'Digicam', exp: 1.07, con: 1.14, sat: 1.28, warm: 22, fade: 0.04, grain: 0.05, sh: '#3a1f16', shA: 0.22, hi: '#ffd0a6', hiA: 0.24, vig: 0.16 },
+        { id: '02', name: '02. SONY CYBER-SHOT CCD', cat: 'Digicam', exp: 1.08, con: 1.24, sat: 1.44, warm: -14, fade: 0.01, grain: 0.04, sh: '#06324d', shA: 0.28, hi: '#a5f3fc', hiA: 0.2, vig: 0.14 },
+        { id: '03', name: '03. FUJIFILM FINEPIX 2000s', cat: 'Digicam', exp: 1.04, con: 1.08, sat: 1.14, warm: 10, fade: 0.06, grain: 0.05, sh: '#1b3520', shA: 0.22, hi: '#fef08a', hiA: 0.18, vig: 0.16 },
+        { id: '04', name: '04. KODAK EASYSHARE', cat: 'Digicam', exp: 1.06, con: 0.96, sat: 0.84, warm: 24, fade: 0.16, grain: 0.06, sh: '#3d2817', shA: 0.26, hi: '#fde6bd', hiA: 0.24, vig: 0.2 },
+        { id: '05', name: '05. CASIO EXILIM Y2K', cat: 'Digicam', exp: 1.16, con: 1.18, sat: 1.46, warm: 6, fade: 0.02, grain: 0.04, sh: '#3b0764', shA: 0.18, hi: '#fbcfe8', hiA: 0.24, vig: 0.12 },
+        { id: '06', name: '06. NIKON COOLPIX CLASSIC', cat: 'Digicam', exp: 1.02, con: 1.16, sat: 1.06, warm: -10, fade: 0.03, grain: 0.04, sh: '#1e293b', shA: 0.24, hi: '#e0f2fe', hiA: 0.16, vig: 0.18 },
+        { id: '07', name: '07. JAPANESE SUMMER', cat: 'Film', exp: 1.12, con: 0.98, sat: 1.16, warm: 22, fade: 0.1, grain: 0.05, sh: '#1e3a2f', shA: 0.2, hi: '#fef08a', hiA: 0.26, vig: 0.1 },
+        { id: '08', name: '08. TOKYO 2008', cat: 'Digicam', exp: 0.97, con: 1.12, sat: 0.68, warm: -18, fade: 0.1, grain: 0.07, sh: '#1e293b', shA: 0.3, hi: '#cbd5e1', hiA: 0.16, vig: 0.22 },
+        { id: '09', name: '09. SEOUL DIGICAM', cat: 'Editorial', exp: 1.08, con: 0.92, sat: 0.72, warm: -4, fade: 0.18, grain: 0.04, sh: '#334155', shA: 0.2, hi: '#f5efe6', hiA: 0.22, vig: 0.12 },
+        { id: '10', name: '10. FLASH DIARY', cat: 'Digicam', exp: 1.18, con: 1.42, sat: 1.32, warm: 8, fade: 0.02, grain: 0.08, sh: '#0a0a0a', shA: 0.32, hi: '#ffffff', hiA: 0.22, vig: 0.34 },
+        { id: '11', name: '11. CCD NOSTALGIA', cat: 'Digicam', exp: 1.04, con: 1.24, sat: 1.34, warm: 8, fade: 0.03, grain: 0.05, sh: '#172554', shA: 0.24, hi: '#fed7aa', hiA: 0.2, vig: 0.18 },
+        { id: '12', name: '12. RETRO DIGITAL 2004', cat: 'Digicam', exp: 1.02, con: 1.04, sat: 0.82, warm: 28, fade: 0.18, grain: 0.07, sh: '#451a03', shA: 0.28, hi: '#fde68a', hiA: 0.22, vig: 0.24 },
+        { id: '13', name: '13. BLUE HOUR DIGICAM', cat: 'Cinema', exp: 0.88, con: 1.18, sat: 0.88, warm: -38, fade: 0.08, grain: 0.07, sh: '#0c2340', shA: 0.42, hi: '#7dd3fc', hiA: 0.24, vig: 0.28 },
+        { id: '14', name: '14. GOLDEN CCD', cat: 'Digicam', exp: 1.1, con: 1.18, sat: 1.26, warm: 34, fade: 0.05, grain: 0.05, sh: '#451a03', shA: 0.24, hi: '#fde047', hiA: 0.28, vig: 0.18 },
+        { id: '15', name: '15. DISPOSABLE DIGITAL', cat: 'Film', exp: 1.01, con: 0.94, sat: 0.7, warm: 16, fade: 0.2, grain: 0.15, sh: '#2d241b', shA: 0.28, hi: '#f5deb3', hiA: 0.2, vig: 0.28 },
+        { id: '16', name: '16. DARK CINEMA', cat: 'Cinema', exp: 0.84, con: 1.38, sat: 0.82, warm: -10, fade: 0.05, grain: 0.07, sh: '#09111f', shA: 0.4, hi: '#fdba74', hiA: 0.18, vig: 0.36 },
+        { id: '17', name: '17. MOODY FOREST', cat: 'Cinema', exp: 0.89, con: 1.22, sat: 0.76, warm: -8, fade: 0.12, grain: 0.07, sh: '#0d2b1a', shA: 0.42, hi: '#d9f99d', hiA: 0.16, vig: 0.32 },
+        { id: '18', name: '18. TEAL NOIR', cat: 'Cinema', exp: 0.91, con: 1.36, sat: 0.96, warm: -14, fade: 0.06, grain: 0.06, sh: '#04383b', shA: 0.46, hi: '#fb923c', hiA: 0.28, vig: 0.32 },
+        { id: '19', name: '19. MIDNIGHT BROWN', cat: 'Cinema', exp: 0.87, con: 1.26, sat: 0.74, warm: 24, fade: 0.13, grain: 0.07, sh: '#2c1205', shA: 0.42, hi: '#fde6bd', hiA: 0.2, vig: 0.34 },
+        { id: '20', name: '20. URBAN SHADOW', cat: 'Cinema', exp: 0.88, con: 1.34, sat: 0.54, warm: -18, fade: 0.1, grain: 0.08, sh: '#0f172a', shA: 0.38, hi: '#cbd5e1', hiA: 0.16, vig: 0.32 },
+        { id: '21', name: '21. BLUE HAZE', cat: 'Cinema', exp: 0.96, con: 0.98, sat: 0.66, warm: -34, fade: 0.18, grain: 0.06, sh: '#172554', shA: 0.4, hi: '#bae6fd', hiA: 0.24, vig: 0.24 },
+        { id: '22', name: '22. KODAK PORTRA 400', cat: 'Film', exp: 1.08, con: 0.98, sat: 0.94, warm: 20, fade: 0.12, grain: 0.08, sh: '#3a2b1f', shA: 0.22, hi: '#ffedd5', hiA: 0.24, vig: 0.14 },
+        { id: '23', name: '23. KODAK GOLD 200', cat: 'Film', exp: 1.09, con: 1.14, sat: 1.26, warm: 36, fade: 0.08, grain: 0.09, sh: '#422006', shA: 0.24, hi: '#fde047', hiA: 0.28, vig: 0.16 },
+        { id: '24', name: '24. FUJI 400', cat: 'Film', exp: 1.06, con: 1.04, sat: 1.04, warm: -6, fade: 0.11, grain: 0.08, sh: '#0f2f28', shA: 0.24, hi: '#dcfce7', hiA: 0.2, vig: 0.14 },
+        { id: '25', name: '25. RETRO 1970', cat: 'Film', exp: 1.01, con: 0.98, sat: 0.8, warm: 32, fade: 0.21, grain: 0.11, sh: '#3f2e0a', shA: 0.34, hi: '#fde68a', hiA: 0.24, vig: 0.28 },
+        { id: '26', name: '26. ANALOG MEMORIES', cat: 'Film', exp: 1.02, con: 0.96, sat: 0.72, warm: 16, fade: 0.17, grain: 0.12, sh: '#2d2420', shA: 0.28, hi: '#f5efe6', hiA: 0.2, vig: 0.22 },
+        { id: '27', name: '27. FADED MEMORIES', cat: 'Film', exp: 1.05, con: 0.82, sat: 0.54, warm: 8, fade: 0.28, grain: 0.09, sh: '#334155', shA: 0.26, hi: '#f1f5f9', hiA: 0.22, vig: 0.18 },
+        { id: '28', name: '28. SEOUL BLUE', cat: 'Editorial', exp: 1.02, con: 1.0, sat: 0.68, warm: -28, fade: 0.12, grain: 0.04, sh: '#1e3a8a', shA: 0.3, hi: '#e0f2fe', hiA: 0.22, vig: 0.14 },
+        { id: '29', name: '29. SEOUL MINIMAL', cat: 'Editorial', exp: 1.09, con: 0.88, sat: 0.48, warm: 4, fade: 0.2, grain: 0.03, sh: '#475569', shA: 0.16, hi: '#ffffff', hiA: 0.2, vig: 0.08 },
+        { id: '30', name: '30. ARCTIC COOL', cat: 'Editorial', exp: 1.08, con: 1.18, sat: 0.64, warm: -42, fade: 0.05, grain: 0.03, sh: '#0c4a6e', shA: 0.32, hi: '#f0f9ff', hiA: 0.24, vig: 0.14 },
+        { id: '31', name: '31. TOKYO MUTED', cat: 'Editorial', exp: 0.98, con: 0.96, sat: 0.58, warm: -10, fade: 0.17, grain: 0.07, sh: '#1f2937', shA: 0.28, hi: '#d1d5db', hiA: 0.16, vig: 0.22 },
+        { id: '32', name: '32. STEEL BLUE', cat: 'Editorial', exp: 0.97, con: 1.2, sat: 0.62, warm: -30, fade: 0.09, grain: 0.05, sh: '#1e293b', shA: 0.36, hi: '#bae6fd', hiA: 0.18, vig: 0.22 },
+        { id: '33', name: '33. COLD EDITORIAL', cat: 'Editorial', exp: 1.04, con: 0.92, sat: 0.52, warm: -20, fade: 0.18, grain: 0.04, sh: '#334155', shA: 0.24, hi: '#f1f5f9', hiA: 0.2, vig: 0.14 },
+        { id: '34', name: '34. RICH EDITORIAL', cat: 'Editorial', exp: 1.0, con: 1.24, sat: 0.94, warm: 24, fade: 0.09, grain: 0.04, sh: '#3b1c08', shA: 0.34, hi: '#fde6bd', hiA: 0.24, vig: 0.24 },
+        { id: '35', name: '35. PAPARAZZI FLASH', cat: 'Editorial', exp: 1.2, con: 1.46, sat: 1.2, warm: 2, fade: 0.02, grain: 0.07, sh: '#000000', shA: 0.34, hi: '#ffffff', hiA: 0.26, vig: 0.36 },
+        { id: '36', name: '36. QUIET LUXURY', cat: 'Editorial', exp: 1.05, con: 0.94, sat: 0.58, warm: 14, fade: 0.19, grain: 0.03, sh: '#3d332a', shA: 0.22, hi: '#f5efe6', hiA: 0.22, vig: 0.14 },
+        { id: '37', name: '37. GOLDEN HOUR FILM', cat: 'Film', exp: 1.06, con: 1.08, sat: 1.14, warm: 38, fade: 0.11, grain: 0.07, sh: '#3b240b', shA: 0.28, hi: '#fde047', hiA: 0.3, vig: 0.2 },
+        { id: '38', name: '38. DARK EDITORIAL', cat: 'Editorial', exp: 0.85, con: 1.4, sat: 0.72, warm: -4, fade: 0.08, grain: 0.06, sh: '#0a0a0a', shA: 0.42, hi: '#f3f4f6', hiA: 0.16, vig: 0.38 },
+        { id: '39', name: '39. STREET JOURNAL', cat: 'Film', exp: 0.98, con: 1.12, sat: 0.68, warm: -2, fade: 0.13, grain: 0.11, sh: '#292524', shA: 0.28, hi: '#e7e5e4', hiA: 0.16, vig: 0.24 },
+        { id: '40', name: '40. DREAMY HAZE', cat: 'Film', exp: 1.14, con: 0.84, sat: 0.74, warm: 16, fade: 0.26, grain: 0.05, sh: '#4a3540', shA: 0.2, hi: '#fff1f2', hiA: 0.32, vig: 0.1 },
+        { id: '41', name: '41. OLIVE FILM', cat: 'Film', exp: 0.96, con: 1.14, sat: 0.8, warm: 12, fade: 0.16, grain: 0.08, sh: '#26330b', shA: 0.38, hi: '#fde68a', hiA: 0.22, vig: 0.24 },
+        { id: '42', name: '42. DIRTY BROWN', cat: 'Film', exp: 0.93, con: 1.08, sat: 0.64, warm: 22, fade: 0.23, grain: 0.11, sh: '#2d1c10', shA: 0.4, hi: '#e7d5be', hiA: 0.2, vig: 0.28 },
+        { id: '43', name: '43. AMBER NOIR', cat: 'Cinema', exp: 0.89, con: 1.36, sat: 0.92, warm: 28, fade: 0.08, grain: 0.07, sh: '#3b1106', shA: 0.4, hi: '#fb923c', hiA: 0.26, vig: 0.34 },
+        { id: '44', name: '44. PASTEL FILM', cat: 'Film', exp: 1.12, con: 0.86, sat: 0.64, warm: 8, fade: 0.24, grain: 0.05, sh: '#3f3848', shA: 0.2, hi: '#fce7f3', hiA: 0.28, vig: 0.1 },
+        { id: '45', name: '45. DOCUMENTARY FILM', cat: 'Film', exp: 1.0, con: 0.98, sat: 0.66, warm: 10, fade: 0.17, grain: 0.1, sh: '#2c2920', shA: 0.28, hi: '#f5f5f0', hiA: 0.18, vig: 0.22 }
+      ];
+
+      const TEMPLATES = [
+        { id: 'center', name: 'Center Classic', layers: [
+          { type: 'text', text: 'GABOOT NOTES', x: 0.5, y: 0.46, size: 64, font: 'Bebas Neue', color: '#ffffff', align: 'center' },
+          { type: 'text', text: 'Quiet moments, loud frames.', x: 0.5, y: 0.54, size: 24, font: 'Cormorant Garamond', color: '#f3f4f6', align: 'center' }
+        ]},
+        { id: 'top-left', name: 'Top-Left Editorial', layers: [
+          { type: 'text', text: 'ISSUE 04', x: 0.08, y: 0.11, size: 20, font: 'Space Mono', color: '#e5e7eb', align: 'left' },
+          { type: 'text', text: 'Evening Walk', x: 0.08, y: 0.18, size: 54, font: 'Playfair Display', color: '#ffffff', align: 'left' }
+        ]},
+        { id: 'bottom-left', name: 'Cinematic Subtitle', layers: [
+          { type: 'text', text: '00:14:28', x: 0.08, y: 0.81, size: 18, font: 'Space Mono', color: '#fde68a', align: 'left' },
+          { type: 'text', text: 'Still waiting for the train.', x: 0.08, y: 0.87, size: 32, font: 'Inter', color: '#ffffff', align: 'left' }
+        ]},
+        { id: 'top-right', name: 'Top-Right Mag', layers: [
+          { type: 'text', text: 'ARCHIVE', x: 0.92, y: 0.12, size: 46, font: 'Bebas Neue', color: '#ffffff', align: 'right' },
+          { type: 'text', text: 'Yogyakarta', x: 0.92, y: 0.18, size: 20, font: 'Inter', color: '#cbd5e1', align: 'right' }
+        ]},
+        { id: 'bottom-right', name: 'Bottom-Right Tag', layers: [
+          { type: 'text', text: 'SHOT ON CCD', x: 0.92, y: 0.9, size: 22, font: 'Space Mono', color: '#f8fafc', align: 'right' }
+        ]},
+        { id: 'split', name: 'Split Corner', layers: [
+          { type: 'text', text: 'SIDE A', x: 0.08, y: 0.1, size: 28, font: 'Bebas Neue', color: '#ffffff', align: 'left' },
+          { type: 'text', text: 'SIDE B', x: 0.92, y: 0.9, size: 28, font: 'Bebas Neue', color: '#ffffff', align: 'right' }
+        ]},
+        { id: 'lower-third', name: 'Lower Third', layers: [
+          { type: 'text', text: 'FIELD RECORD', x: 0.5, y: 0.82, size: 44, font: 'Bebas Neue', color: '#ffffff', align: 'center' },
+          { type: 'text', text: 'No filter needed.', x: 0.5, y: 0.88, size: 20, font: 'Space Mono', color: '#e2e8f0', align: 'center' }
+        ]},
+        { id: 'upper-quote', name: 'Upper Quote', layers: [
+          { type: 'text', text: '“Keep it raw, keep it slow.”', x: 0.5, y: 0.18, size: 36, font: 'Cormorant Garamond', color: '#ffffff', align: 'center' }
+        ]},
+        { id: 'vertical-duo', name: 'Vertical Duo', layers: [
+          { type: 'text', text: '2026', x: 0.08, y: 0.5, size: 58, font: 'Bebas Neue', color: '#ffffff', align: 'left' },
+          { type: 'text', text: 'DIARY', x: 0.92, y: 0.5, size: 58, font: 'Bebas Neue', color: '#ffffff', align: 'right' }
+        ]},
+        { id: 'poster-head', name: 'Poster Header', layers: [
+          { type: 'text', text: 'SUNDAY SESSION', x: 0.5, y: 0.12, size: 52, font: 'Bebas Neue', color: '#ffffff', align: 'center' },
+          { type: 'text', text: 'OPEN AIR • 17:00', x: 0.5, y: 0.91, size: 18, font: 'Space Mono', color: '#e2e8f0', align: 'center' }
+        ]},
+        { id: 'minimal-bar', name: 'Minimalist Line', layers: [
+          { type: 'text', text: 'kopitalis / notes', x: 0.08, y: 0.91, size: 20, font: 'Space Mono', color: '#e2e8f0', align: 'left' }
+        ]},
+        { id: 'editorial-serif', name: 'Serif Feature', layers: [
+          { type: 'text', text: 'Afterglow', x: 0.5, y: 0.78, size: 56, font: 'Playfair Display', color: '#ffffff', align: 'center' }
+        ]}
+      ];
+
+      const canvas = document.getElementById('editorCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageBox = document.getElementById('stageBox');
+
+      const state = {
+        ratio: '9:16',
+        photo: null,
+        photoZoom: 1,
+        photoPanX: 0,
+        photoPanY: 0,
+        activePreset: null,
+        intensity: 1,
+        customPresets: [],
+        activeCat: 'All',
+        search: '',
+        customParams: { exp: 1, con: 1, sat: 1, warm: 0, fade: 0, grain: 0, sh: '#000000', shA: 0, hi: '#ffffff', hiA: 0, vig: 0 },
+        layers: [],
+        selectedId: null,
+        snapX: false,
+        snapY: false,
+        customFonts: []
+      };
+
+      const safeGet = (k, fallback) => {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+      };
+      const safeSet = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      };
+
+      const hexToRgb = (hex) => {
+        const clean = (hex || '#000000').replace('#', '');
+        const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      };
+
+      function getCanvasSize() {
+        if (state.ratio === '4:5') return { w: 1080, h: 1350 };
+        if (state.ratio === '1:1') return { w: 1080, h: 1080 };
+        return { w: 1080, h: 1920 };
+      }
+
+      function applyRatioUI() {
+        const size = getCanvasSize();
+        canvas.width = size.w;
+        canvas.height = size.h;
+        stageBox.classList.remove('aspect-[9/16]', 'aspect-[4/5]', 'aspect-square');
+        if (state.ratio === '4:5') stageBox.classList.add('aspect-[4/5]');
+        else if (state.ratio === '1:1') stageBox.classList.add('aspect-square');
+        else stageBox.classList.add('aspect-[9/16]');
+
+        document.querySelectorAll('.ratio-btn').forEach(btn => {
+          const active = btn.dataset.ratio === state.ratio;
+          btn.className = `ratio-btn px-2.5 py-1 rounded-lg text-xs font-semibold ${active ? 'bg-accent text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'}`;
+        });
+      }
+
+      function createDefaultPlaceholder() {
+        const off = document.createElement('canvas');
+        off.width = 1080; off.height = 1920;
+        const octx = off.getContext('2d');
+        const g = octx.createLinearGradient(0, 0, 1080, 1920);
+        g.addColorStop(0, '#334155');
+        g.addColorStop(0.5, '#64748b');
+        g.addColorStop(1, '#1e293b');
+        octx.fillStyle = g;
+        octx.fillRect(0, 0, 1080, 1920);
+        octx.fillStyle = 'rgba(251,191,36,0.35)';
+        octx.beginPath();
+        octx.arc(820, 420, 320, 0, Math.PI * 2);
+        octx.fill();
+        const img = new Image();
+        img.src = off.toDataURL();
+        img.onload = () => { state.photo = img; render(); };
+      }
+
+      function applyTemplate(tplId) {
+        const tpl = TEMPLATES.find(t => t.id === tplId) || TEMPLATES[0];
+        const existingLogos = state.layers.filter(l => l.type === 'logo');
+        const newTexts = tpl.layers.map((l, idx) => ({
+          id: 'txt_' + Date.now() + '_' + idx,
+          type: 'text',
+          text: l.text,
+          x: l.x,
+          y: l.y,
+          size: l.size,
+          font: l.font,
+          color: l.color,
+          align: l.align || 'center',
+          scale: 1,
+          opacity: 1
+        }));
+        state.layers = [...newTexts, ...existingLogos];
+        state.selectedId = state.layers[0]?.id || null;
+        syncLayerUI();
+        render();
+      }
+
+      function drawGrain(targetCtx, w, h, amount) {
+        if (!amount || amount <= 0) return;
+        const gCanvas = document.createElement('canvas');
+        gCanvas.width = 180; gCanvas.height = 180;
+        const gctx = gCanvas.getContext('2d');
+        const imgData = gctx.createImageData(180, 180);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+          const v = (Math.random() * 255) | 0;
+          imgData.data[i] = v;
+          imgData.data[i + 1] = v;
+          imgData.data[i + 2] = v;
+          imgData.data[i + 3] = Math.min(255, Math.floor(amount * 260));
+        }
+        gctx.putImageData(imgData, 0, 0);
+        const pat = targetCtx.createPattern(gCanvas, 'repeat');
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'overlay';
+        targetCtx.fillStyle = pat;
+        targetCtx.fillRect(0, 0, w, h);
+        targetCtx.restore();
+      }
+
+      // True Lightroom-style pixel color grading (Split-toning + S-curve contrast + matte fade)
+      function applyPixelGrade(w, h, p, k) {
+        if (k <= 0) return;
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        const exp = 1 + ((p.exp || 1) - 1) * k;
+        const con = 1 + ((p.con || 1) - 1) * k;
+        const sat = 1 + ((p.sat || 1) - 1) * k;
+        const warm = (p.warm || 0) * k * 1.1;
+        const fade = (p.fade || 0) * k;
+
+        const [sr, sg, sb] = hexToRgb(p.sh || '#000000');
+        const shA = (p.shA || 0) * k;
+        const [hr, hg, hb] = hexToRgb(p.hi || '#ffffff');
+        const hiA = (p.hiA || 0) * k;
+
+        for (let i = 0; i < d.length; i += 4) {
+          let r = d[i] * exp;
+          let g = d[i + 1] * exp;
+          let b = d[i + 2] * exp;
+
+          // Warmth shift
+          r += warm;
+          b -= warm * 0.9;
+
+          // Contrast around midpoint
+          r = (r - 128) * con + 128;
+          g = (g - 128) * con + 128;
+          b = (b - 128) * con + 128;
+
+          // Saturation
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * sat;
+          g = lum + (g - lum) * sat;
+          b = lum + (b - lum) * sat;
+
+          // Split-toning based on luminance
+          const t = Math.max(0, Math.min(1, lum / 255));
+          const sw = (1 - t) * (1 - t) * shA;
+          const hw = t * t * hiA;
+
+          r = r * (1 - sw) + sr * sw;
+          g = g * (1 - sw) + sg * sw;
+          b = b * (1 - sw) + sb * sw;
+
+          r = r * (1 - hw) + hr * hw;
+          g = g * (1 - hw) + hg * hw;
+          b = b * (1 - hw) + hb * hw;
+
+          // Matte / black-point lift
+          if (fade > 0) {
+            const lift = fade * 72;
+            r = r * (1 - fade * 0.25) + lift;
+            g = g * (1 - fade * 0.25) + lift;
+            b = b * (1 - fade * 0.25) + lift;
+          }
+
+          d[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+          d[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+          d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function getLayerBounds(layer, w, h) {
+        const scale = layer.scale || 1;
+        if (layer.type === 'logo') {
+          const baseW = 240 * scale;
+          const ratio = layer.img && layer.img.naturalHeight ? layer.img.naturalHeight / layer.img.naturalWidth : 1;
+          const baseH = baseW * ratio;
+          const cx = layer.x * w;
+          const cy = layer.y * h;
+          return { x: cx - baseW / 2, y: cy - baseH / 2, w: baseW, h: baseH, cx, cy };
+        }
+        ctx.save();
+        const fontSize = (layer.size || 36) * scale;
+        ctx.font = `700 ${fontSize}px "${layer.font || 'Inter'}", sans-serif`;
+        const metrics = ctx.measureText(layer.text || '');
+        const textW = Math.max(60, metrics.width);
+        const textH = fontSize * 1.15;
+        ctx.restore();
+        const cx = layer.x * w;
+        const cy = layer.y * h;
+        let x = cx - textW / 2;
+        if (layer.align === 'left') x = cx;
+        if (layer.align === 'right') x = cx - textW;
+        return { x, y: cy - textH / 2, w: textW, h: textH, cx: x + textW / 2, cy };
+      }
+
+      function render(forExport = false) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const p = state.activePreset || state.customParams;
+        const k = state.activePreset ? state.intensity : 1;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background photo
+        if (state.photo) {
+          const imgRatio = state.photo.naturalWidth / state.photo.naturalHeight;
+          const canvasRatio = w / h;
+          let drawW, drawH;
+          if (imgRatio > canvasRatio) { drawH = h; drawW = h * imgRatio; }
+          else { drawW = w; drawH = w / imgRatio; }
+          drawW *= state.photoZoom;
+          drawH *= state.photoZoom;
+
+          const cx = w / 2 + state.photoPanX * w;
+          const cy = h / 2 + state.photoPanY * h;
+          ctx.drawImage(state.photo, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+        }
+
+        // Apply dramatic Lightroom-style color grade
+        if (p) {
+          applyPixelGrade(w, h, p, k);
+        }
+
+        // Vignette
+        if (p && p.vig && k > 0) {
+          const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.72);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, `rgba(0,0,0,${Math.min(0.65, p.vig * k)})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Grain
+        drawGrain(ctx, w, h, (p?.grain || 0) * k);
+
+        // Layers
+        state.layers.forEach(layer => {
+          ctx.save();
+          ctx.globalAlpha = layer.opacity ?? 1;
+          if (layer.type === 'logo' && layer.img) {
+            const b = getLayerBounds(layer, w, h);
+            ctx.drawImage(layer.img, b.x, b.y, b.w, b.h);
+          } else if (layer.type === 'text') {
+            const fontSize = (layer.size || 36) * (layer.scale || 1);
+            ctx.font = `700 ${fontSize}px "${layer.font || 'Inter'}", sans-serif`;
+            ctx.textAlign = layer.align || 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.45)';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = layer.color || '#ffffff';
+            ctx.fillText(layer.text || '', layer.x * w, layer.y * h);
+          }
+          ctx.restore();
+
+          if (!forExport && layer.id === state.selectedId) {
+            const b = getLayerBounds(layer, w, h);
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([12, 8]);
+            ctx.strokeRect(b.x - 10, b.y - 10, b.w + 20, b.h + 20);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(b.x + b.w - 4, b.y + b.h - 4, 24, 24);
+            ctx.restore();
+          }
+        });
+
+        if (!forExport && (state.snapX || state.snapY)) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 10]);
+          if (state.snapX) { ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke(); }
+          if (state.snapY) { ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke(); }
+          ctx.restore();
+        }
+      }
+
+      // Direct Manipulation
+      let dragMode = null;
+      let startPt = { x: 0, y: 0 };
+      let startLayer = null;
+      let startPhoto = { x: 0, y: 0 };
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+          y: ((e.clientY - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        startPt = pt;
+        const sel = state.layers.find(l => l.id === state.selectedId);
+        if (sel) {
+          const b = getLayerBounds(sel, canvas.width, canvas.height);
+          if (pt.x >= b.x + b.w - 30 && pt.x <= b.x + b.w + 45 && pt.y >= b.y + b.h - 30 && pt.y <= b.y + b.h + 45) {
+            dragMode = 'resize';
+            startLayer = { ...sel };
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const l = state.layers[i];
+          const b = getLayerBounds(l, canvas.width, canvas.height);
+          if (pt.x >= b.x - 16 && pt.x <= b.x + b.w + 16 && pt.y >= b.y - 16 && pt.y <= b.y + b.h + 16) {
+            state.selectedId = l.id;
+            dragMode = 'layer';
+            startLayer = { ...l };
+            syncLayerUI();
+            render();
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+        state.selectedId = null;
+        dragMode = 'photo';
+        startPhoto = { x: state.photoPanX, y: state.photoPanY };
+        syncLayerUI();
+        render();
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragMode) return;
+        const pt = getCanvasPoint(e);
+        const dx = pt.x - startPt.x;
+        const dy = pt.y - startPt.y;
+        if (dragMode === 'layer' && startLayer) {
+          const layer = state.layers.find(l => l.id === startLayer.id);
+          if (!layer) return;
+          let nx = startLayer.x + dx / canvas.width;
+          let ny = startLayer.y + dy / canvas.height;
+          state.snapX = Math.abs(nx - 0.5) < 0.025;
+          state.snapY = Math.abs(ny - 0.5) < 0.025;
+          if (state.snapX) nx = 0.5;
+          if (state.snapY) ny = 0.5;
+          layer.x = Math.max(0.05, Math.min(0.95, nx));
+          layer.y = Math.max(0.05, Math.min(0.95, ny));
+          render();
+        } else if (dragMode === 'resize' && startLayer) {
+          const layer = state.layers.find(l => l.id === startLayer.id);
+          if (!layer) return;
+          layer.scale = Math.max(0.3, Math.min(2.6, (startLayer.scale || 1) + (dx + dy) / 260));
+          document.getElementById('layerScaleInput').value = layer.scale;
+          render();
+        } else if (dragMode === 'photo') {
+          state.photoPanX = Math.max(-0.35, Math.min(0.35, startPhoto.x + dx / canvas.width));
+          state.photoPanY = Math.max(-0.35, Math.min(0.35, startPhoto.y + dy / canvas.height));
+          render();
+        }
+      });
+
+      const endDrag = () => { dragMode = null; state.snapX = false; state.snapY = false; render(); };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      canvas.addEventListener('dblclick', (e) => {
+        const pt = getCanvasPoint(e);
+        const hit = [...state.layers].reverse().find(l => {
+          if (l.type !== 'text') return false;
+          const b = getLayerBounds(l, canvas.width, canvas.height);
+          return pt.x >= b.x - 16 && pt.x <= b.x + b.w + 16 && pt.y >= b.y - 16 && pt.y <= b.y + b.h + 16;
+        });
+        if (!hit) return;
+        const nextText = prompt('Edit teks:', hit.text);
+        if (nextText !== null) { hit.text = nextText; syncLayerUI(); render(); }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.photoZoom = Math.max(1, Math.min(3, state.photoZoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+        document.getElementById('photoZoomInput').value = state.photoZoom;
+        render();
+      }, { passive: false });
+
+      // Presets UI
+      const CATEGORIES = ['All', 'Digicam', 'Cinema', 'Film', 'Editorial'];
+      function renderPresetCategories() {
+        const bar = document.getElementById('presetCatBar');
+        bar.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = state.activeCat === cat;
+          btn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${active ? 'bg-accent text-slate-950' : 'bg-card text-slate-300 border border-white/10'}`;
+          btn.textContent = cat;
+          btn.onclick = () => { state.activeCat = cat; renderPresetCategories(); renderPresetGrid(); };
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderPresetGrid() {
+        const grid = document.getElementById('presetGrid');
+        const all = [...state.customPresets, ...BASE_PRESETS];
+        const q = state.search.trim().toLowerCase();
+        const filtered = all.filter(p => (state.activeCat === 'All' || p.cat === state.activeCat) && (!q || p.name.toLowerCase().includes(q)));
+        grid.innerHTML = '';
+        filtered.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = state.activePreset && state.activePreset.name === p.name;
+          btn.className = `text-left p-2 rounded-xl border transition ${active ? 'bg-sky-500/20 border-accent text-white' : 'bg-card border-white/10 text-slate-200 hover:border-white/25'}`;
+          btn.innerHTML = `
+            <div class="h-6 rounded-md mb-1.5" style="background: linear-gradient(135deg, ${p.sh || '#334155'}, ${p.hi || '#0f172a'})"></div>
+            <div class="text-[10px] font-semibold leading-tight truncate">${p.name}</div>
+          `;
+          btn.onclick = () => {
+            state.activePreset = p;
+            document.getElementById('activePresetLabel').textContent = p.name;
+            renderPresetGrid();
+            render();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('presetIntensity').oninput = (e) => {
+        state.intensity = parseFloat(e.target.value);
+        document.getElementById('presetIntensityVal').textContent = Math.round(state.intensity * 100) + '%';
+        render();
+      };
+
+      function renderTemplates() {
+        const wrap = document.getElementById('templateList');
+        wrap.innerHTML = '';
+        TEMPLATES.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-2.5 rounded-xl bg-card border border-white/10 hover:border-accent text-left text-xs font-semibold text-white';
+          btn.textContent = t.name;
+          btn.onclick = () => applyTemplate(t.id);
+          wrap.appendChild(btn);
+        });
+      }
+
+      function syncLayerUI() {
+        const list = document.getElementById('layerList');
+        list.innerHTML = '';
+        state.layers.forEach((l, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = l.id === state.selectedId;
+          btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs border ${active ? 'bg-sky-500/20 border-accent text-white' : 'bg-card border-white/10 text-slate-300'}`;
+          btn.innerHTML = `<span>${i + 1}. ${l.type === 'logo' ? 'Logo' : (l.text || 'Teks')}</span><span class="text-[10px] uppercase opacity-70">${l.type}</span>`;
+          btn.onclick = () => { state.selectedId = l.id; syncLayerUI(); render(); };
+          list.appendChild(btn);
+        });
+        const sel = state.layers.find(l => l.id === state.selectedId);
+        const editor = document.getElementById('layerEditor');
+        if (!sel) { editor.classList.add('opacity-50', 'pointer-events-none'); return; }
+        editor.classList.remove('opacity-50', 'pointer-events-none');
+        document.getElementById('textControls').classList.toggle('hidden', sel.type !== 'text');
+        if (sel.type === 'text') {
+          document.getElementById('layerTextInput').value = sel.text || '';
+          document.getElementById('layerFontSelect').value = sel.font || 'Inter';
+          document.getElementById('layerColorInput').value = sel.color || '#ffffff';
+        }
+        document.getElementById('layerScaleInput').value = sel.scale || 1;
+        document.getElementById('layerOpacityInput').value = sel.opacity ?? 1;
+      }
+
+      // Header Logo
+      const headerLogoImg = document.getElementById('headerLogoImg');
+      const headerLogoFallback = document.getElementById('headerLogoFallback');
+      const resetLogoBtn = document.getElementById('resetLogoBtn');
+      function applyHeaderLogo(dataUrl) {
+        if (dataUrl) { headerLogoImg.src = dataUrl; headerLogoImg.classList.remove('hidden'); headerLogoFallback.classList.add('hidden'); resetLogoBtn.classList.remove('hidden'); }
+        else { headerLogoImg.removeAttribute('src'); headerLogoImg.classList.add('hidden'); headerLogoFallback.classList.remove('hidden'); resetLogoBtn.classList.add('hidden'); }
+      }
+      document.getElementById('headerLogoBtn').onclick = () => document.getElementById('headerLogoInput').click();
+      document.getElementById('headerLogoInput').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { safeSet(STORAGE.LOGO, reader.result); applyHeaderLogo(reader.result); };
+        reader.readAsDataURL(file);
+      };
+      resetLogoBtn.onclick = () => { try { localStorage.removeItem(STORAGE.LOGO); } catch {} applyHeaderLogo(null); };
+
+      // Photo & Layers
+      document.getElementById('uploadPhotoBtn').onclick = () => document.getElementById('photoInput').click();
+      document.getElementById('photoInput').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => { state.photo = img; state.photoZoom = 1; state.photoPanX = 0; state.photoPanY = 0; document.getElementById('photoZoomInput').value = 1; render(); };
+        img.src = URL.createObjectURL(file);
+      };
+      document.getElementById('addTextBtn').onclick = () => {
+        const layer = { id: 'txt_' + Date.now(), type: 'text', text: 'Teks Baru', x: 0.5, y: 0.5, size: 40, font: 'Inter', color: '#ffffff', align: 'center', scale: 1, opacity: 1 };
+        state.layers.push(layer); state.selectedId = layer.id; syncLayerUI(); render();
+      };
+      document.getElementById('addStickerBtn').onclick = () => document.getElementById('stickerInput').click();
+      document.getElementById('stickerInput').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const layer = { id: 'logo_' + Date.now(), type: 'logo', img, x: 0.5, y: 0.72, scale: 1, opacity: 1 };
+          state.layers.push(layer); state.selectedId = layer.id; syncLayerUI(); render();
+        };
+        img.src = URL.createObjectURL(file);
+      };
+
+      // Layer Editor bindings
+      document.getElementById('layerTextInput').oninput = (e) => { const s = state.layers.find(l => l.id === state.selectedId); if (s && s.type === 'text') { s.text = e.target.value; syncLayerUI(); render(); } };
+      document.getElementById('layerFontSelect').onchange = (e) => { const s = state.layers.find(l => l.id === state.selectedId); if (s && s.type === 'text') { s.font = e.target.value; render(); } };
+      document.getElementById('layerColorInput').oninput = (e) => { const s = state.layers.find(l => l.id === state.selectedId); if (s && s.type === 'text') { s.color = e.target.value; render(); } };
+      document.getElementById('layerScaleInput').oninput = (e) => { const s = state.layers.find(l => l.id === state.selectedId); if (s) { s.scale = parseFloat(e.target.value); render(); } };
+      document.getElementById('layerOpacityInput').oninput = (e) => { const s = state.layers.find(l => l.id === state.selectedId); if (s) { s.opacity = parseFloat(e.target.value); render(); } };
+      document.getElementById('deleteLayerBtn').onclick = () => { state.layers = state.layers.filter(l => l.id !== state.selectedId); state.selectedId = state.layers[0]?.id || null; syncLayerUI(); render(); };
+
+      document.getElementById('photoZoomInput').oninput = (e) => { state.photoZoom = parseFloat(e.target.value); render(); };
+      document.getElementById('resetPhotoBtn').onclick = () => { state.photoZoom = 1; state.photoPanX = 0; state.photoPanY = 0; document.getElementById('photoZoomInput').value = 1; render(); };
+
+      document.getElementById('fontFileInput').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        try {
+          const face = new FontFace(cleanName, await file.arrayBuffer());
+          await face.load();
+          document.fonts.add(face);
+          state.customFonts.push(cleanName);
+          const opt = document.createElement('option'); opt.value = cleanName; opt.textContent = cleanName + ' (Custom)';
+          document.getElementById('layerFontSelect').appendChild(opt);
+          document.getElementById('customFontsList').textContent = 'Loaded: ' + state.customFonts.join(', ');
+        } catch { alert('Font gagal dimuat.'); }
+      };
+
+      document.getElementById('presetSearch').oninput = (e) => { state.search = e.target.value; renderPresetGrid(); };
+      document.getElementById('resetPresetBtn').onclick = () => { state.activePreset = null; document.getElementById('activePresetLabel').textContent = 'Original'; renderPresetGrid(); render(); };
+
+      const readCustomSliders = () => ({
+        exp: parseFloat(document.getElementById('slExp').value),
+        con: parseFloat(document.getElementById('slCon').value),
+        sat: parseFloat(document.getElementById('slSat').value),
+        warm: parseFloat(document.getElementById('slWarm').value),
+        fade: parseFloat(document.getElementById('slFade').value),
+        grain: parseFloat(document.getElementById('slGrain').value),
+        sh: '#1e1b18', shA: 0.16, hi: '#fff4e0', hiA: 0.12, vig: 0.14
+      });
+
+      ['slExp', 'slCon', 'slSat', 'slWarm', 'slFade', 'slGrain'].forEach(id => {
+        document.getElementById(id).oninput = () => { state.customParams = readCustomSliders(); state.activePreset = null; document.getElementById('activePresetLabel').textContent = 'Custom Sliders'; render(); };
+      });
+
+      document.getElementById('saveCustomPresetBtn').onclick = () => {
+        const name = prompt('Nama custom preset:');
+        if (!name) return;
+        const p = { id: 'custom_' + Date.now(), name: '★ ' + name, cat: 'Editorial', ...readCustomSliders() };
+        state.customPresets.unshift(p); safeSet(STORAGE.CUSTOM_PRESETS, state.customPresets);
+        state.activePreset = p; renderPresetGrid(); render();
+      };
+
+      document.getElementById('exportPresetsJsonBtn').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state.customPresets, null, 2)], { type: 'application/json' }));
+        a.download = 'gaboot-custom-presets.json'; a.click();
+      };
+      document.getElementById('importPresetsJsonBtn').onclick = () => document.getElementById('presetsJsonInput').click();
+      document.getElementById('presetsJsonInput').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const arr = JSON.parse(await file.text());
+          if (Array.isArray(arr)) { state.customPresets = [...arr, ...state.customPresets]; safeSet(STORAGE.CUSTOM_PRESETS, state.customPresets); renderPresetGrid(); }
+        } catch { alert('JSON tidak valid.'); }
+      };
+
+      document.querySelectorAll('.ratio-btn').forEach(btn => { btn.onclick = () => { state.ratio = btn.dataset.ratio; applyRatioUI(); render(); }; });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn py-3 text-slate-400 hover:text-white');
+          btn.className = 'tab-btn py-3 text-accent border-b-2 border-accent bg-white/[0.03]';
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('tab-' + target).classList.remove('hidden');
+        };
+      });
+
+      document.getElementById('exportBtn').onclick = () => {
+        render(true);
+        const link = document.createElement('a');
+        link.download = `gaboot-${state.ratio.replace(':', 'x')}-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        render(false);
+      };
+
+      // PWA Install Prompt & Service Worker
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installPwaBtn');
+      const pwaBadge = document.getElementById('pwaStatusBadge');
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('hidden'); });
+      installBtn.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.classList.add('hidden'); });
+      window.addEventListener('appinstalled', () => { installBtn.classList.add('hidden'); pwaBadge.textContent = 'INSTALLED'; });
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(() => { pwaBadge.textContent = 'PWA READY'; }).catch(() => {}); });
+      }
+
+      // Init
+      state.customPresets = safeGet(STORAGE.CUSTOM_PRESETS, []);
+      applyHeaderLogo(safeGet(STORAGE.LOGO, null));
+      applyRatioUI();
+      renderPresetCategories();
+      renderPresetGrid();
+      renderTemplates();
+      applyTemplate('center');
+      createDefaultPlaceholder();
+    })();
+  </script>
+</body>
+</html>
