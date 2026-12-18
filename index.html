@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gaboot — Proyek gabut tapi serius</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts untuk Antarmuka & Template Tipografi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400..700&family=Cinzel:wght@400..800&family=DM+Serif+Display:ital@0;1&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#0b0d10',
+              panel: '#12151a',
+              card: '#1a1e26',
+              border: '#262c38',
+              accent: '#10b981', // Emerald lembut
+              accentHover: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Styling kustom untuk scrollbar halus dan slider studio */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0b0d10;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: #262c38;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #0b0d10;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    /* Hide scrollbar horizontal tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Canvas Preview Shadow */
+    #previewCanvas {
+      max-height: 100%;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.75);
+      border-radius: 10px;
+      touch-action: none;
+    }
+
+    /* Tab Active Indicator */
+    .tab-btn.active {
+      color: #10b981;
+      background-color: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .preset-card.active, .template-card.active, .ratio-btn.active {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.1);
+    }
+
+    /* Toast notification animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: fadeSlideUp 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-studio-bg/90 backdrop-blur-md border-b border-studio-border px-4 py-3 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/30">
+        <span class="font-mono font-bold text-slate-950 text-sm">G.</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Gaboot</h1>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-studio-card border border-studio-border text-emerald-400">IG Studio • PNG</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Proyek gabut tapi serius</p>
+      </div>
+    </div>
+
+    <!-- Desktop Export Button -->
+    <button id="exportBtnTop" class="hidden sm:flex items-center gap-2 bg-studio-accent hover:bg-studio-accentHover text-slate-950 font-semibold text-xs px-4 py-2 rounded-lg transition active:scale-95 shadow-lg shadow-emerald-900/20">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+      </svg>
+      Download PNG
+    </button>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+
+    <!-- LEFT / TOP: CANVAS PREVIEW AREA -->
+    <section class="relative flex-1 flex flex-col items-center justify-center bg-[#07090b] p-4 sm:p-6 lg:p-8 min-h-[46vh] max-h-[54vh] lg:max-h-full border-b lg:border-b-0 lg:border-r border-studio-border overflow-hidden">
+      <!-- Info Bar Atas Kanvas -->
+      <div class="absolute top-3 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
+        <div class="flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10 text-[10px] font-mono text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="canvasResLabel">1080 × 1920 px</span>
+        </div>
+        <button id="quickResetBtn" class="pointer-events-auto bg-black/50 hover:bg-black/75 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/10 text-[10px] font-medium text-slate-300 transition active:scale-95">
+          Reset
+        </button>
+      </div>
+
+      <!-- Canvas Wrapper -->
+      <div class="w-full h-full flex items-center justify-center pt-5 pb-1">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <!-- Petunjuk Drag -->
+      <p class="hidden sm:block text-[10px] text-slate-500 mt-2">
+        Tips: Geser foto langsung di atas kanvas atau gunakan slider di panel Foto
+      </p>
+    </section>
+
+    <!-- RIGHT / BOTTOM: CONTROLS PANEL -->
+    <aside class="w-full lg:w-[420px] xl:w-[450px] bg-studio-panel flex flex-col lg:h-full shrink-0">
+
+      <!-- Ratio Selector Bar -->
+      <div class="px-4 pt-3 pb-2 border-b border-studio-border flex items-center gap-2 shrink-0">
+        <span class="text-[11px] font-medium text-slate-400 mr-1 shrink-0">Rasio:</span>
+        <div class="grid grid-cols-3 gap-1.5 flex-1">
+          <button data-ratio="story" class="ratio-btn active text-[11px] font-medium py-1.5 px-2 rounded-lg border border-studio-border bg-studio-card text-slate-200 transition active:scale-95">
+            Story 9:16
+          </button>
+          <button data-ratio="portrait" class="ratio-btn text-[11px] font-medium py-1.5 px-2 rounded-lg border border-studio-border bg-studio-card text-slate-200 transition active:scale-95">
+            Feed 4:5
+          </button>
+          <button data-ratio="square" class="ratio-btn text-[11px] font-medium py-1.5 px-2 rounded-lg border border-studio-border bg-studio-card text-slate-200 transition active:scale-95">
+            Square 1:1
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="px-4 py-2.5 border-b border-studio-border grid grid-cols-4 gap-1.5 shrink-0">
+        <button data-tab="foto" class="tab-btn active flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-medium">Foto</span>
+        </button>
+
+        <button data-tab="preset" class="tab-btn flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+          <span class="text-[11px] font-medium">Preset</span>
+        </button>
+
+        <button data-tab="template" class="tab-btn flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+          </svg>
+          <span class="text-[11px] font-medium">Template</span>
+        </button>
+
+        <button data-tab="teks" class="tab-btn flex flex-col items-center justify-center gap-1 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="text-[11px] font-medium">Teks</span>
+        </button>
+      </nav>
+
+      <!-- Tab Content Area -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+        <!-- TAB 1: FOTO -->
+        <div id="tab-foto" class="tab-panel space-y-4">
+          <input type="file" id="imageInput" accept="image/*" class="hidden" />
+          <label for="imageInput" class="flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed border-studio-border hover:border-emerald-500/60 bg-studio-card/60 hover:bg-studio-card cursor-pointer transition">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div class="text-center">
+              <p class="text-xs font-semibold text-white">Upload Foto dari Perangkat</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, WebP • Aman, diproses lokal di HP/PC</p>
+            </div>
+          </label>
+
+          <!-- Zoom & Posisi -->
+          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Posisi & Zoom Foto</h3>
+              <button id="centerImgBtn" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium">Pusatkan</button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Zoom (Scale)</span>
+                <span id="val-scale" class="font-mono text-emerald-400">100%</span>
+              </div>
+              <input type="range" id="ctrl-scale" min="100" max="260" value="100" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Geser Horizontal (X)</span>
+                <span id="val-posX" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-posX" min="-100" max="100" value="0" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Geser Vertikal (Y)</span>
+                <span id="val-posY" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-posY" min="-100" max="100" value="0" />
+            </div>
+          </div>
+
+          <!-- Overlay Gelap cepat -->
+          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-1.5">
+            <div class="flex justify-between text-[11px] text-slate-300">
+              <span class="font-medium">Overlay Gelap (Keterbacaan Teks)</span>
+              <span id="val-overlay" class="font-mono text-emerald-400">25%</span>
+            </div>
+            <input type="range" id="ctrl-overlay" min="0" max="70" value="25" />
+          </div>
+        </div>
+
+        <!-- TAB 2: PRESET COLOR GRADING -->
+        <div id="tab-preset" class="tab-panel hidden space-y-4">
+          <div>
+            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2.5">Preset ala Lightroom</h3>
+            <div class="grid grid-cols-2 gap-2" id="presetGrid">
+              <button data-preset="original" class="preset-card active text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-slate-300 to-slate-500"></span>
+                  <span class="text-xs font-semibold text-white">Original</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Tanpa filter warna</p>
+              </button>
+
+              <button data-preset="portra" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-amber-300 to-rose-200"></span>
+                  <span class="text-xs font-semibold text-white">Kodak Portra 400</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Hangat, lembut, faded</p>
+              </button>
+
+              <button data-preset="chrome" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-slate-500 to-amber-700"></span>
+                  <span class="text-xs font-semibold text-white">Classic Chrome</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Muted, kontras tegas</p>
+              </button>
+
+              <button data-preset="teal" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-teal-700 to-cyan-300"></span>
+                  <span class="text-xs font-semibold text-white">Vintage Teal</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Shadow teal sinematik</p>
+              </button>
+
+              <button data-preset="analog70" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-yellow-600 to-orange-300"></span>
+                  <span class="text-xs font-semibold text-white">70s Analog</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Nostalgia kekuningan</p>
+              </button>
+
+              <button data-preset="bw" class="preset-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-neutral-900 to-neutral-300 border border-white/20"></span>
+                  <span class="text-xs font-semibold text-white">B&amp;W Moody</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Hitam putih kontras</p>
+              </button>
+            </div>
+            <!-- Container untuk Custom Preset yang disimpan user -->
+            <div id="customPresetGrid" class="grid grid-cols-2 gap-2 mt-2"></div>
+          </div>
+
+          <!-- Fine-tune Tone & Film Effects -->
+          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-4">
+            <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Penyesuaian Cepat</h3>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Exposure / Kecerahan</span>
+                <span id="val-exposure" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-exposure" min="-40" max="40" value="0" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Contrast / Kontras</span>
+                <span id="val-contrast" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-contrast" min="-40" max="40" value="0" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Saturation / Saturasi</span>
+                <span id="val-saturation" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-saturation" min="-100" max="100" value="0" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Warmth (Hangat / Dingin)</span>
+                <span id="val-warmth" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input type="range" id="ctrl-warmth" min="-40" max="40" value="0" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Fade (Bayangan Abu)</span>
+                <span id="val-fade" class="font-mono text-emerald-400">0%</span>
+              </div>
+              <input type="range" id="ctrl-fade" min="0" max="40" value="0" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Overlay Gelap</span>
+                <span id="val-overlay2" class="font-mono text-emerald-400">25%</span>
+              </div>
+              <input type="range" id="ctrl-overlay2" min="0" max="70" value="25" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Grain / Bintik Film</span>
+                <span id="val-grain" class="font-mono text-emerald-400">12%</span>
+              </div>
+              <input type="range" id="ctrl-grain" min="0" max="50" value="12" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Vignette</span>
+                <span id="val-vignette" class="font-mono text-emerald-400">25%</span>
+              </div>
+              <input type="range" id="ctrl-vignette" min="0" max="70" value="25" />
+            </div>
+          </div>
+
+          <!-- CUSTOM PRESET CREATOR & JSON BACKUP -->
+          <div class="bg-studio-card rounded-xl p-4 border border-studio-border space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Simpan Preset Kustom</h3>
+              <span class="text-[10px] font-mono text-emerald-400">localStorage</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="customPresetName" placeholder="Nama preset (cth: Senja Jogja)" class="flex-1 bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+              <button id="savePresetBtn" class="bg-studio-accent hover:bg-studio-accentHover text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg transition active:scale-95 shrink-0">
+                Simpan Preset
+              </button>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-studio-border">
+              <button id="exportPresetsBtn" class="flex-1 text-[11px] font-medium py-1.5 px-2.5 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border text-slate-300 transition active:scale-95">
+                Export JSON
+              </button>
+              <input type="file" id="importPresetsInput" accept=".json,application/json" class="hidden" />
+              <label for="importPresetsInput" class="flex-1 text-center text-[11px] font-medium py-1.5 px-2.5 rounded-lg bg-studio-panel hover:bg-slate-800 border border-studio-border text-slate-300 cursor-pointer transition active:scale-95">
+                Import JSON
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TEMPLATE TIPOGRAFI -->
+        <div id="tab-template" class="tab-panel hidden space-y-3">
+          <p class="text-[11px] text-slate-400">Pilih tata letak otomatis. Posisi, font, dan proporsi sudah dikunci rapi.</p>
+          <div class="grid grid-cols-2 gap-2.5" id="templateGrid">
+            <button data-template="editorial" class="template-card active text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-center justify-center p-1">
+                <span class="text-[6px] tracking-[0.2em] text-slate-400 uppercase">HEADER</span>
+                <span class="text-[11px] italic text-white leading-tight" style="font-family: 'Playfair Display', serif;">“Quote Tengah”</span>
+                <span class="w-4 h-[1px] bg-white/40 mt-1"></span>
+              </div>
+              <span class="text-xs font-semibold text-white block">Minimalist Editorial</span>
+              <span class="text-[10px] text-slate-400">Estetik majalah klasik</span>
+            </button>
+
+            <button data-template="cinematic" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-center justify-end pb-2 px-2">
+                <span class="text-[8px] font-medium text-amber-200 text-center leading-tight drop-shadow">“Seperti potongan film.”</span>
+              </div>
+              <span class="text-xs font-semibold text-white block">Cinematic Subtitle</span>
+              <span class="text-[10px] text-slate-400">Gaya teks film layar lebar</span>
+            </button>
+
+            <button data-template="poetic" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-center justify-start pt-2 px-2">
+                <span class="text-[9px] text-white text-center leading-tight" style="font-family: 'Instrument Serif', serif;">Puisi tenang di ruang atas</span>
+                <span class="text-[6px] text-slate-400 mt-0.5">— penulis</span>
+              </div>
+              <span class="text-xs font-semibold text-white block">Poetic Reflection</span>
+              <span class="text-[10px] text-slate-400">Elegan & reflektif</span>
+            </button>
+
+            <button data-template="magazine" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+              <div class="h-14 rounded-lg bg-slate-900/80 border border-white/10 mb-2 flex flex-col items-start justify-end p-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-tight text-white leading-none" style="font-family: 'Syne', sans-serif;">BOLD</span>
+                <span class="text-[6px] text-slate-300 mt-0.5">Edisi khusus akhir pekan</span>
+              </div>
+              <span class="text-xs font-semibold text-white block">Bold Magazine</span>
+              <span class="text-[10px] text-slate-400">Gaya cover poster besar</span>
+            </button>
+
+            <button data-template="polaroid" class="template-card text-left p-3 rounded-xl border border-studio-border bg-studio-card transition active:scale-[0.98]">
+              <div class="h-14 rounded-lg bg-stone-200 p-1.5 flex flex-col justify-between mb-2">
+                <div class="flex-1 bg-slate-800 rounded-[2px]"></div>
+                <div class="h-2.5 flex items-center justify-center">
+                  <span class="text-[6px] italic text-slate-800">memo analog 2026</span>
+                </div>
+              </div>
+              <span class="text-xs font-semibold text-white block">Retro Polaroid</span>
+              <span class="text-[10px] text-slate-400">Frame putih foto analog</span>
+          <!-- Pilihan Warna Teks & Kustomisasi Font -->
+          <div class="bg-studio-card rounded-xl p-3.5 border border-studio-border space-y-3.5">
+            <!-- Font Teks Utama -->
+            <div>
+              <label for="font-main-select" class="block text-[11px] font-medium text-slate-300 mb-1.5">Font Teks Utama</label>
+              <select id="font-main-select" class="w-full bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer">
+                <option value="default" style="font-family: 'Inter', sans-serif;">Ikut Template (Default)</option>
+                <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter — Clean Sans</option>
+                <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">Playfair Display — Classic Serif</option>
+                <option value="Lora" style="font-family: 'Lora', serif;">Lora — Editorial Serif</option>
+                <option value="Space Grotesk" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk — Modern Tech</option>
+                <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans — Geometric</option>
+                <option value="Cinzel" style="font-family: 'Cinzel', serif;">Cinzel — Elegant Display</option>
+                <option value="Syne" style="font-family: 'Syne', sans-serif;">Syne — Bold Artistic</option>
+                <option value="Caveat" style="font-family: 'Caveat', cursive;">Caveat — Handwriting</option>
+                <option value="Bebas Neue" style="font-family: 'Bebas Neue', sans-serif;">Bebas Neue — Condensed Poster</option>
+                <option value="DM Serif Display" style="font-family: 'DM Serif Display', serif;">DM Serif Display — Magazine</option>
+                <option value="JetBrains Mono" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono — Monospace</option>
+              </select>
+            </div>
+
+            <!-- Font Subteks -->
+            <div>
+              <label for="font-sub-select" class="block text-[11px] font-medium text-slate-300 mb-1.5">Font Subteks</label>
+              <select id="font-sub-select" class="w-full bg-studio-panel border border-studio-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer">
+                <option value="default" style="font-family: 'Inter', sans-serif;">Ikut Template (Default)</option>
+                <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter — Clean Sans</option>
+                <option value="Playfair Display" style="font-family: 'Playfair Display', serif;">Playfair Display — Classic Serif</option>
+                <option value="Lora" style="font-family: 'Lora', serif;">Lora — Editorial Serif</option>
+                <option value="Space Grotesk" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk — Modern Tech</option>
+                <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans — Geometric</option>
+                <option value="Cinzel" style="font-family: 'Cinzel', serif;">Cinzel — Elegant Display</option>
+                <option value="Syne" style="font-family: 'Syne', sans-serif;">Syne — Bold Artistic</option>
+                <option value="Caveat" style="font-family: 'Caveat', cursive;">Caveat — Handwriting</option>
+                <option value="Bebas Neue" style="font-family: 'Bebas Neue', sans-serif;">Bebas Neue — Condensed Poster</option>
+                <option value="DM Serif Display" style="font-family: 'DM Serif Display', serif;">DM Serif Display — Magazine</option>
+                <option value="JetBrains Mono" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono — Monospace</option>
+              </select>
+            </div>
+
+            <!-- Slider Ukuran Teks Utama (50% - 150%) -->
+            <div class="pt-2 border-t border-studio-border space-y-1.5">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Ukuran Teks Utama</span>
+                <span id="val-fontScale" class="font-mono text-emerald-400">100%</span>
+              </div>
+              <input type="range" id="ctrl-fontScale" min="50" max="150" value="100" />
+            </div>
+
+            <!-- Pilihan Warna Teks -->
+            <div class="flex items-center justify-between pt-2 border-t border-studio-border">
+              <span class="text-[11px] font-medium text-slate-300">Warna Teks</span>
+              <div class="flex items-center gap-2" id="textColorPicker">
+                <button data-color="#ffffff" title="Putih" class="color-dot active w-6 h-6 rounded-full bg-white ring-2 ring-emerald-500 ring-offset-2 ring-offset-studio-card transition"></button>
+                <button data-color="#f3ead8" title="Krem Analog" class="color-dot w-6 h-6 rounded-full bg-[#f3ead8] border border-white/20 transition"></button>
+                <button data-color="#141414" title="Hitam" class="color-dot w-6 h-6 rounded-full bg-[#141414] border border-white/30 transition"></button>
+                <button data-color="#f7d87c" title="Gold / Kuning" class="color-dot w-6 h-6 rounded-full bg-[#f7d87c] border border-white/20 transition"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CUSTOM FONT UPLOAD -->
+          <div class="bg-studio-card rounded-xl p-3.5 border border-studio-border space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Upload Font Kustom</h3>
+              <span class="text-[10px] font-mono text-slate-400">.ttf .otf .woff .woff2</span>
+            </div>
+            <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+            <label for="customFontInput" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-dashed border-studio-border hover:border-emerald-500/60 bg-studio-panel/60 hover:bg-studio-panel cursor-pointer transition text-xs font-medium text-emerald-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4" />
+              </svg>
+              Pilih File Font dari Perangkat
+            </label>
+            <div id="customFontList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Bottom Export Button (Mobile & Desktop) -->
+      <div class="p-4 border-t border-studio-border bg-studio-bg/95 backdrop-blur-md shrink-0">
+        <button id="exportBtn" class="w-full flex items-center justify-center gap-2 bg-studio-accent hover:bg-studio-accentHover text-slate-950 font-bold text-sm py-3 rounded-xl transition active:scale-[0.98] shadow-lg shadow-emerald-900/30">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Download PNG (Siap Upload)
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Subtle Responsive Footer -->
+  <footer class="bg-studio-bg border-t border-studio-border px-4 py-2.5 text-center shrink-0">
+    <p class="text-[11px] font-mono text-slate-500 tracking-wide">
+      2026 © <span class="text-slate-400">kopitalis.web.id</span>
+    </p>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900/95 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-2xl">
+    Gambar berhasil diunduh!
+  </div>
+
+  <script>
+    /**
+     * GABOOT - IG Typography & Color Grading Studio
+     * Berjalan 100% di sisi client menggunakan HTML5 Canvas API.
+     */
+    const RATIOS = {
+      story: { w: 1080, h: 1920, label: '1080 × 1920 px' },
+      portrait: { w: 1080, h: 1350, label: '1080 × 1350 px' },
+      square: { w: 1080, h: 1080, label: '1080 × 1080 px' },
+    };
+
+    // State aplikasi
+    const state = {
+      ratio: 'story',
+      preset: 'original',
+      template: 'editorial',
+      scale: 1,
+      posX: 0, // -100 s/d 100
+      posY: 0, // -100 s/d 100
+      exposure: 0, // -40 s/d 40
+      contrast: 0, // -40 s/d 40
+      saturation: 0, // -100 s/d 100
+      warmth: 0, // -40 s/d 40
+      fade: 0, // 0 s/d 40
+      overlay: 25, // 0 s/d 70
+      grain: 12, // 0 s/d 50
+      vignette: 25, // 0 s/d 70
+      textColor: '#ffffff',
+      fontScale: 1,
+      mainFont: 'default',
+      subFont: 'default',
+      header: 'DAILY REFLECTIONS • 01',
+      main: 'Ada ketenangan yang hanya bisa ditemukan saat kita berhenti terburu-buru.',
+      sub: '— Jeda sejenak, nikmati perjalanan.',
+      footer: '@gaboot.studio • Des 2026',
+    };
+
+    const BUILTIN_PRESETS = {
+      original: { exposure: 0, contrast: 0, saturation: 0, warmth: 0, fade: 0, grain: 0, vignette: 0 },
+      portra: { exposure: 5, contrast: -6, saturation: -10, warmth: 16, fade: 14, grain: 14, vignette: 18 },
+      chrome: { exposure: -4, contrast: 14, saturation: -28, warmth: 4, fade: 10, grain: 18, vignette: 28 },
+      teal: { exposure: -2, contrast: 10, saturation: -12, warmth: -18, fade: 8, grain: 15, vignette: 32 },
+      analog70: { exposure: 4, contrast: -4, saturation: -18, warmth: 24, fade: 22, grain: 24, vignette: 30 },
+      bw: { exposure: -4, contrast: 20, saturation: -100, warmth: 0, fade: 10, grain: 22, vignette: 35 },
+    };
+
+    const LS_PRESETS_KEY = 'gaboot_custom_presets_v1';
+    const LS_FONTS_KEY = 'gaboot_custom_fonts_v1';
+    let customPresets = [];
+    let customFonts = [];
+    gCtx.putImageData(gImgData, 0, 0);
+
+    // Gambar sumber (default menggunakan placeholder pemandangan minimal estetik yg digambar lewat canvas)
+    let sourceImage = createDefaultPlaceholder();
+
+    /**
+     * Helper membuat placeholder awal estetik agar kanvas tidak kosong
+     */
+    function createDefaultPlaceholder() {
+      const c = document.createElement('canvas');
+      c.width = 1080;
+      c.height = 1920;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 1920);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(0.45, '#334155');
+      grad.addColorStop(0.75, '#0f172a');
+      grad.addColorStop(1, '#020617');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 1080, 1920);
+
+      // Siluet bukit & cahaya lembut
+      const sun = g.createRadialGradient(540, 620, 40, 540, 620, 560);
+      sun.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
+      sun.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      g.fillStyle = sun;
+      g.fillRect(0, 0, 1080, 1920);
+
+      g.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      g.beginPath();
+      g.moveTo(0, 1280);
+      g.quadraticCurveTo(280, 1080, 560, 1220);
+      g.quadraticCurveTo(860, 1360, 1080, 1140);
+      g.lineTo(1080, 1920);
+      g.lineTo(0, 1920);
+      g.closePath();
+      g.fill();
+
+      return c;
+    }
+
+    /**
+     * Helper wrap text untuk HTML5 Canvas
+     */
+    function wrapText(text, maxWidth, font) {
+      ctx.save();
+      ctx.font = font;
+      const words = (text || '').split(/\s+/);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      ctx.restore();
+      return lines;
+    }
+
+    /**
+     * Helper menggambar teks dengan letter-spacing
+     */
+    function drawSpacedText(text, x, y, spacing, align = 'center') {
+      const chars = (text || '').split('');
+      const widths = chars.map((ch) => ctx.measureText(ch).width);
+      const total = widths.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * spacing;
+      let cursor = align === 'center' ? x - total / 2 : (align === 'right' ? x - total : x);
+      ctx.save();
+      ctx.textAlign = 'left';
+      chars.forEach((ch, i) => {
+        ctx.fillText(ch, cursor, y);
+        cursor += widths[i] + spacing;
+      });
+      ctx.restore();
+    }
+
+    /**
+     * Render utama kanvas preview & export (1080px)
+     */
+    function renderCanvas() {
+      const { w, h, label } = RATIOS[state.ratio];
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      document.getElementById('canvasResLabel').textContent = label;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Frame area foto (khusus Polaroid menggunakan bingkai putih)
+      let frame = { x: 0, y: 0, w, h };
+      if (state.template === 'polaroid') {
+        ctx.fillStyle = '#f5f2eb';
+        ctx.fillRect(0, 0, w, h);
+        const pad = 64;
+        const bottomSpace = 220;
+        frame = { x: pad, y: pad, w: w - pad * 2, h: h - pad - bottomSpace };
+      }
+
+      // Clip ke area frame dan gambar foto dengan CSS Filter (Exposure, Contrast, Saturation)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(frame.x, frame.y, frame.w, frame.h);
+      ctx.clip();
+
+      const br = Math.max(0.2, 1 + state.exposure / 100);
+      const ct = Math.max(0.2, 1 + state.contrast / 100);
+      const sat = Math.max(0, 1 + state.saturation / 100);
+      ctx.filter = `brightness(${br}) contrast(${ct}) saturate(${sat})`;
+
+      // Hitung object-fit: cover + zoom & pan
+      const imgW = sourceImage.width || 1080;
+      const imgH = sourceImage.height || 1920;
+      const coverScale = Math.max(frame.w / imgW, frame.h / imgH) * state.scale;
+      const drawW = imgW * coverScale;
+      const drawH = imgH * coverScale;
+      const offsetX = (state.posX / 100) * (drawW * 0.45);
+      const offsetY = (state.posY / 100) * (drawH * 0.45);
+      const dx = frame.x + (frame.w - drawW) / 2 + offsetX;
+      const dy = frame.y + (frame.h - drawH) / 2 + offsetY;
+      ctx.drawImage(sourceImage, dx, dy, drawW, drawH);
+      ctx.filter = 'none';
+
+      // Warmth tint (hangat amber / dingin biru)
+      if (state.warmth !== 0) {
+        ctx.fillStyle = state.warmth > 0
+          ? `rgba(255, 165, 60, ${Math.abs(state.warmth) / 140})`
+          : `rgba(45, 155, 220, ${Math.abs(state.warmth) / 140})`;
+        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+      }
+
+      // Fade (lifted shadows)
+      if (state.fade > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = `rgba(38, 42, 48, ${state.fade / 55})`;
+        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+        ctx.restore();
+      }
+
+      // Overlay gelap untuk keterbacaan teks
+      if (state.overlay > 0 && state.template !== 'polaroid') {
+        ctx.fillStyle = `rgba(0, 0, 0, ${state.overlay / 100})`;
+        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+      }
+
+      // Film Grain
+      if (state.grain > 0) {
+        ctx.save();
+        ctx.globalAlpha = state.grain / 200;
+        ctx.globalCompositeOperation = 'overlay';
+        const pat = ctx.createPattern(grainCanvas, 'repeat');
+        ctx.fillStyle = pat;
+        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+        ctx.restore();
+      }
+
+      // Vignette
+      if (state.vignette > 0) {
+        const vig = ctx.createRadialGradient(
+          frame.x + frame.w / 2, frame.y + frame.h / 2, Math.min(frame.w, frame.h) * 0.28,
+          frame.x + frame.w / 2, frame.y + frame.h / 2, Math.max(frame.w, frame.h) * 0.72
+        );
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, `rgba(0,0,0,${state.vignette / 100})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+      }
+
+      ctx.restore();
+
+      // Gambar tipografi
+      drawTypographyTemplate(w, h, frame);
+    }
+
+    /**
+     * Terapkan nilai preset ke state & slider
+     */
+    function applyPresetValues(p) {
+      state.exposure = p.exposure ?? 0;
+      state.contrast = p.contrast ?? 0;
+      state.saturation = p.saturation ?? 0;
+      state.warmth = p.warmth ?? 0;
+      state.fade = p.fade ?? 0;
+      state.grain = p.grain ?? 12;
+      state.vignette = p.vignette ?? 25;
+      syncSliders();
+      renderCanvas();
+    }
+
+    /**
+     * Render daftar Custom Preset dari localStorage
+     */
+    function loadCustomPresets() {
+      try {
+        customPresets = JSON.parse(localStorage.getItem(LS_PRESETS_KEY) || '[]');
+      } catch (e) {
+        customPresets = [];
+      }
+      renderCustomPresetCards();
+    }
+
+    function saveCustomPresets() {
+      try {
+        localStorage.setItem(LS_PRESETS_KEY, JSON.stringify(customPresets));
+      } catch (e) {
+        showToast('Gagal menyimpan preset (memori penuh)');
+      }
+    }
+
+    function renderCustomPresetCards() {
+      const grid = document.getElementById('customPresetGrid');
+      grid.innerHTML = '';
+      customPresets.forEach((cp) => {
+        const card = document.createElement('div');
+        card.className = `preset-card relative text-left p-3 rounded-xl border border-studio-border bg-studio-card transition cursor-pointer ${state.preset === cp.id ? 'active' : ''}`;
+        card.dataset.preset = cp.id;
+        card.innerHTML = `
+          <button type="button" data-del="${cp.id}" title="Hapus preset" class="absolute top-2 right-2 text-slate-500 hover:text-rose-400 text-xs px-1">×</button>
+          <div class="flex items-center gap-1.5 mb-1 pr-4">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="text-xs font-semibold text-white truncate">${cp.name}</span>
+          </div>
+          <p class="text-[10px] font-mono text-emerald-400/80">Custom</p>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.dataset.del) {
+            e.stopPropagation();
+            customPresets = customPresets.filter((x) => x.id !== e.target.dataset.del);
+            saveCustomPresets();
+            if (state.preset === cp.id) state.preset = 'original';
+            renderCustomPresetCards();
+            showToast('Preset kustom dihapus');
+            return;
+          }
+          document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          state.preset = cp.id;
+          applyPresetValues(cp.values);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * Load & Persist Custom Fonts (FontFace API + localStorage)
+     */
+    function addFontOptionToSelects(fontName) {
+      ['font-main-select', 'font-sub-select'].forEach((selId) => {
+        const sel = document.getElementById(selId);
+        if (![...sel.options].some((o) => o.value === fontName)) {
+          const opt = document.createElement('option');
+          opt.value = fontName;
+          opt.textContent = `${fontName} (Custom)`;
+          opt.style.fontFamily = `'${fontName}', sans-serif`;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function removeFontOptionFromSelects(fontName) {
+      ['font-main-select', 'font-sub-select'].forEach((selId) => {
+        const sel = document.getElementById(selId);
+        [...sel.options].forEach((o) => {
+          if (o.value === fontName) o.remove();
+        });
+      });
+      if (state.mainFont === fontName) state.mainFont = 'default';
+      if (state.subFont === fontName) state.subFont = 'default';
+    }
+
+    function renderCustomFontList() {
+      const list = document.getElementById('customFontList');
+      list.innerHTML = '';
+      customFonts.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs';
+        row.innerHTML = `
+          <span class="truncate text-slate-200" style="font-family: '${f.name}', sans-serif;">${f.name}</span>
+          <button type="button" class="text-rose-400 hover:text-rose-300 text-[11px] font-medium ml-2">Hapus</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          customFonts = customFonts.filter((x) => x.name !== f.name);
+          try {
+            localStorage.setItem(LS_FONTS_KEY, JSON.stringify(customFonts));
+          } catch (e) {}
+          removeFontOptionFromSelects(f.name);
+          renderCustomFontList();
+          renderCanvas();
+          showToast(`Font "${f.name}" dihapus`);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    async function registerCustomFont(name, dataUrl) {
+      try {
+        const face = new FontFace(name, `url(${dataUrl})`);
+        await face.load();
+        document.fonts.add(face);
+        addFontOptionToSelects(name);
+        return true;
+      } catch (e) {
+        showToast('File font tidak valid atau gagal dimuat');
+        return false;
+      }
+    }
+
+    async function loadCustomFontsFromStorage() {
+      try {
+        customFonts = JSON.parse(localStorage.getItem(LS_FONTS_KEY) || '[]');
+      } catch (e) {
+        customFonts = [];
+      }
+      for (const f of customFonts) {
+        await registerCustomFont(f.name, f.dataUrl);
+      }
+      renderCustomFontList();
+    }
+    }
+
+    /**
+     * Helper memilih font family (custom vs default template)
+     */
+    function resolveFont(role, fallbackStyle, sizePx, defaultFamily) {
+      const choice = role === 'main' ? state.mainFont : state.subFont;
+      if (choice === 'default') {
+        return `${fallbackStyle} ${sizePx}px ${defaultFamily}`;
+      }
+      const noItalic = ['Bebas Neue', 'Syne', 'Space Grotesk', 'Cinzel', 'JetBrains Mono', 'Caveat'];
+      const isBold = fallbackStyle.includes('700') || fallbackStyle.includes('800');
+      const style = fallbackStyle.includes('italic') && !noItalic.includes(choice) ? 'italic ' : '';
+      const weight = isBold ? '700 ' : (fallbackStyle.includes('600') ? '600 ' : (fallbackStyle.includes('500') ? '500 ' : '400 '));
+      return `${style}${weight}${sizePx}px '${choice}', sans-serif`;
+    }
+
+    /**
+     * Gambar 6 Template Tipografi "Fixed Layout"
+     */
+    function drawTypographyTemplate(w, h, frame) {
+      const s = state.fontScale;
+      const c = state.textColor;
+      const isDarkText = c === '#141414';
+      const subtleColor = isDarkText ? 'rgba(20,20,20,0.68)' : 'rgba(255,255,255,0.75)';
+
+      ctx.save();
+      ctx.textBaseline = 'middle';
+
+      // Shadow halus untuk teks agar tajam di atas foto
+      const applyShadow = (blur = 18, alpha = 0.45) => {
+        ctx.shadowColor = isDarkText ? 'rgba(255,255,255,0.2)' : `rgba(0,0,0,${alpha})`;
+        ctx.shadowBlur = blur;
+        ctx.shadowOffsetY = 3;
+      };
+      const clearShadow = () => {
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+      };
+
+      if (state.template === 'editorial') {
+        // 1. Minimalist Editorial
+        applyShadow(14, 0.35);
+        ctx.fillStyle = subtleColor;
+        ctx.font = `500 ${Math.round(24 * s)}px 'Inter', sans-serif`;
+        drawSpacedText((state.header || '').toUpperCase(), w / 2, h * 0.11, 7, 'center');
+
+        // Quote utama di tengah
+        applyShadow(24, 0.48);
+        ctx.fillStyle = c;
+        const quoteFont = resolveFont('main', 'italic 500', Math.round(62 * s), "'Playfair Display', serif");
+        const lines = wrapText(state.main, w * 0.80, quoteFont);
+        const lh = Math.round(80 * s);
+        const startY = h / 2 - ((lines.length - 1) * lh) / 2;
+        ctx.textAlign = 'center';
+        ctx.font = quoteFont;
+        lines.forEach((line, i) => ctx.fillText(line, w / 2, startY + i * lh));
+
+        // Garis tipis
+        clearShadow();
+        const lineY = startY + lines.length * lh - 10;
+        ctx.fillStyle = isDarkText ? 'rgba(20,20,20,0.4)' : 'rgba(255,255,255,0.5)';
+        ctx.fillRect(w / 2 - 48, lineY, 96, 2);
+
+        // Subteks
+        applyShadow(12, 0.4);
+        ctx.fillStyle = subtleColor;
+        ctx.font = resolveFont('sub', '400', Math.round(28 * s), "'Inter', sans-serif");
+        ctx.fillText(state.sub, w / 2, lineY + 52);
+
+        // Watermark bawah
+        ctx.font = `400 ${Math.round(24 * s)}px 'Space Mono', monospace`;
+        ctx.fillStyle = subtleColor;
+        ctx.fillText(state.footer, w / 2, h * 0.90);
+      }
+
+      else if (state.template === 'cinematic') {
+        // 2. Cinematic Subtitle
+        // Gradient bawah lembut agar subtitle film selalu kebaca
+        const grad = ctx.createLinearGradient(0, h * 0.65, 0, h);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.55)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+        // Label film di atas
+        applyShadow(12, 0.5);
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.font = `400 ${Math.round(22 * s)}px 'Space Mono', monospace`;
+        drawSpacedText((state.header || '').toUpperCase(), w / 2, h * 0.08, 6, 'center');
+
+        // Subtitle kuning/putih di bawah
+        const subFont = resolveFont('main', '600', Math.round(44 * s), "'Inter', sans-serif");
+        const lines = wrapText(state.main, w * 0.84, subFont);
+        const lh = Math.round(58 * s);
+        const baseY = h * 0.81 - ((lines.length - 1) * lh) / 2;
+
+        ctx.textAlign = 'center';
+        ctx.font = subFont;
+        ctx.fillStyle = c === '#ffffff' ? '#f7d87c' : c;
+        applyShadow(12, 0.85);
+        lines.forEach((line, i) => ctx.fillText(line, w / 2, baseY + i * lh));
+
+        // Subteks kecil di bawah subtitle
+        ctx.font = resolveFont('sub', '400', Math.round(24 * s), "'Inter', sans-serif");
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.fillText(state.sub, w / 2, h * 0.90);
+
+        ctx.font = `400 ${Math.round(20 * s)}px 'Space Mono', monospace`;
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText(state.footer, w / 2, h * 0.945);
+      }
+
+      else if (state.template === 'poetic') {
+        // 3. Poetic Reflection (ruang atas/tengah)
+        applyShadow(20, 0.42);
+        ctx.fillStyle = c;
+        const pFont = resolveFont('main', '400', Math.round(68 * s), "'Instrument Serif', serif");
+        const lines = wrapText(state.main, w * 0.82, pFont);
+        const lh = Math.round(78 * s);
+        const startY = h * 0.24;
+        ctx.textAlign = 'center';
+        ctx.font = pFont;
+        lines.forEach((line, i) => ctx.fillText(line, w / 2, startY + i * lh));
+
+        ctx.fillStyle = subtleColor;
+        ctx.font = resolveFont('sub', 'italic 400', Math.round(30 * s), "'Playfair Display', serif");
+        ctx.fillText(state.sub, w / 2, startY + lines.length * lh + 26);
+
+        ctx.font = `400 ${Math.round(22 * s)}px 'Inter', sans-serif`;
+        drawSpacedText((state.footer || '').toUpperCase(), w / 2, h * 0.91, 4, 'center');
+      }
+
+      else if (state.template === 'magazine') {
+        // 4. Bold Magazine Cover
+        const gradTop = ctx.createLinearGradient(0, 0, 0, h * 0.35);
+        gradTop.addColorStop(0, 'rgba(0,0,0,0.45)');
+        gradTop.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gradTop;
+        ctx.fillRect(0, 0, w, h * 0.35);
+
+        const gradBot = ctx.createLinearGradient(0, h * 0.55, 0, h);
+        gradBot.addColorStop(0, 'rgba(0,0,0,0)');
+        gradBot.addColorStop(1, 'rgba(0,0,0,0.62)');
+        ctx.fillStyle = gradBot;
+        ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+        // Header cover atas
+        applyShadow(12, 0.45);
+        ctx.fillStyle = c;
+        ctx.font = `700 ${Math.round(24 * s)}px 'Inter', sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText((state.header || '').toUpperCase(), 76, 92);
+        ctx.textAlign = 'right';
+        ctx.font = `400 ${Math.round(22 * s)}px 'Space Mono', monospace`;
+        ctx.fillText(state.footer, w - 76, 92);
+
+        // Judul besar bold bawah
+        ctx.textAlign = 'left';
+        const titleFont = resolveFont('main', '800', Math.round(66 * s), "'Syne', sans-serif");
+        const lines = wrapText(state.main, w - 152, titleFont);
+        const lh = Math.round(74 * s);
+        const startY = h - 180 - (lines.length - 1) * lh;
+        ctx.font = titleFont;
+        ctx.fillStyle = c;
+        applyShadow(20, 0.55);
+        lines.forEach((line, i) => ctx.fillText(line, 76, startY + i * lh));
+
+        // Subteks rapi di bawah judul
+        ctx.font = resolveFont('sub', '400', Math.round(30 * s), "'Inter', sans-serif");
+        ctx.fillStyle = subtleColor;
+        ctx.fillText(state.sub, 76, h - 102);
+      }
+
+      else if (state.template === 'polaroid') {
+        // 5. Retro Polaroid / Frame
+        clearShadow();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1f2937';
+        const pFont = resolveFont('main', 'italic 500', Math.round(38 * s), "'Playfair Display', serif");
+        const lines = wrapText(state.main, w - 180, pFont).slice(0, 2);
+        const baseY = frame.y + frame.h + 74;
+        ctx.font = pFont;
+        lines.forEach((line, i) => ctx.fillText(line, w / 2, baseY + i * Math.round(46 * s)));
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = resolveFont('sub', '400', Math.round(22 * s), "'Space Mono', monospace");
+        ctx.fillText(state.footer, w / 2, h - 54);
+      }
+
+      else if (state.template === 'lyric') {
+        // 6. Lyric / Note Card (Frosted Glass Dark Card)
+        clearShadow();
+        const cardW = w * 0.82;
+        const mainFont = resolveFont('main', '500', Math.round(44 * s), "'Inter', sans-serif");
+        const lines = wrapText(state.main, cardW - 100, mainFont);
+        const lh = Math.round(60 * s);
+        const cardH = Math.max(260, lines.length * lh + 170);
+        const cardX = (w - cardW) / 2;
+        const cardY = (h - cardH) / 2;
+
+        // Gambar rounded rectangle card
+        ctx.save();
+        ctx.beginPath();
+        const r = 32;
+        ctx.moveTo(cardX + r, cardY);
+        ctx.arcTo(cardX + cardW, cardY, cardX + cardW, cardY + cardH, r);
+        ctx.arcTo(cardX + cardW, cardY + cardH, cardX, cardY + cardH, r);
+        ctx.arcTo(cardX, cardY + cardH, cardX, cardY, r);
+        ctx.arcTo(cardX, cardY, cardX + cardW, cardY, r);
+        ctx.closePath();
+
+        ctx.fillStyle = 'rgba(12, 16, 22, 0.58)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.stroke();
+        ctx.restore();
+
+        // Header kecil dalam card
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.font = `600 ${Math.round(20 * s)}px 'Space Mono', monospace`;
+        ctx.fillText((state.header || '').toUpperCase(), cardX + 52, cardY + 52);
+
+        // Teks utama
+        ctx.fillStyle = c;
+        ctx.font = mainFont;
+        const textStartY = cardY + 118;
+        lines.forEach((line, i) => ctx.fillText(line, cardX + 52, textStartY + i * lh));
+
+        // Footer kecil dalam card
+        ctx.fillStyle = subtleColor;
+        ctx.font = resolveFont('sub', '400', Math.round(24 * s), "'Inter', sans-serif");
+        ctx.fillText(state.sub || state.footer, cardX + 52, cardY + cardH - 46);
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * Tampilkan notifikasi toast singkat
+     */
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden', 'toast-show');
+      void toast.offsetWidth;
+      toast.classList.add('toast-show');
+      setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    /**
+     * Ekspor Canvas ke file PNG resolusi tinggi
+     */
+    async function exportPNG() {
+      await Promise.all([
+        ensureFontLoaded(state.mainFont),
+        ensureFontLoaded(state.subFont),
+      ]);
+      renderCanvas();
+      const link = document.createElement('a');
+      const timestamp = new Date().toISOString().slice(0, 10);
+      link.download = `gaboot-${state.ratio}-${state.template}-${timestamp}.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+      showToast('PNG resolusi tinggi berhasil diunduh!');
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+    ===================================================================== */
+
+    // Navigasi Tab
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+      });
+    });
+
+    // Pilihan Rasio
+    document.querySelectorAll('.ratio-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.ratio = btn.dataset.ratio;
+        renderCanvas();
+      });
+    });
+
+    // Upload Foto
+    document.getElementById('imageInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImage = img;
+          state.scale = 1;
+          state.posX = 0;
+          state.posY = 0;
+          syncSliders();
+          renderCanvas();
+          showToast('Foto berhasil dimuat!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Preset Color Grading
+    document.querySelectorAll('.preset-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        state.preset = card.dataset.preset;
+        const p = BUILTIN_PRESETS[state.preset];
+        if (p) applyPresetValues(p);
+      });
+    });
+
+    // Simpan Custom Preset
+    document.getElementById('savePresetBtn').addEventListener('click', () => {
+      const nameInput = document.getElementById('customPresetName');
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast('Masukkan nama preset terlebih dahulu');
+        return;
+      }
+      const id = 'custom_' + Date.now();
+      const newPreset = {
+        id,
+        name,
+        values: {
+          exposure: state.exposure,
+          contrast: state.contrast,
+          saturation: state.saturation,
+          warmth: state.warmth,
+          fade: state.fade,
+          grain: state.grain,
+          vignette: state.vignette,
+        },
+      };
+      customPresets.push(newPreset);
+      saveCustomPresets();
+      state.preset = id;
+      nameInput.value = '';
+      document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active'));
+      renderCustomPresetCards();
+      showToast(`Preset "${name}" disimpan!`);
+    });
+
+    // Export Presets JSON
+    document.getElementById('exportPresetsBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(customPresets, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gaboot-custom-presets.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON preset diunduh');
+    });
+
+    // Import Presets JSON
+    document.getElementById('importPresetsInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          const valid = parsed.filter((p) => p && p.name && p.values);
+          customPresets = [...customPresets, ...valid.map((p, i) => ({ ...p, id: 'custom_' + Date.now() + '_' + i }))];
+          saveCustomPresets();
+          renderCustomPresetCards();
+          showToast(`${valid.length} preset berhasil diimpor!`);
+        } catch (err) {
+          showToast('File JSON preset tidak valid');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Upload Custom Font (.ttf, .otf, .woff, .woff2)
+    document.getElementById('customFontInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const fontName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[^a-zA-Z0-9\s_-]/g, '').trim() || 'CustomFont';
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        const ok = await registerCustomFont(fontName, dataUrl);
+        if (!ok) return;
+        if (!customFonts.some((f) => f.name === fontName)) {
+          customFonts.push({ name: fontName, dataUrl });
+          try {
+            localStorage.setItem(LS_FONTS_KEY, JSON.stringify(customFonts));
+            showToast(`Font "${fontName}" siap dipakai & tersimpan!`);
+          } catch (quotaErr) {
+            showToast(`Font "${fontName}" aktif (terlalu besar untuk disimpan permanen)`);
+          }
+        }
+        renderCustomFontList();
+        state.mainFont = fontName;
+        document.getElementById('font-main-select').value = fontName;
+        renderCanvas();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+    });
+
+    // Template Tipografi
+    document.querySelectorAll('.template-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.template-card').forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        state.template = card.dataset.template;
+        renderCanvas();
+      });
+    });
+
+    // Sliders Binding
+    function bindSlider(id, stateKey, transform, format, mirrorId) {
+      const el = document.getElementById(id);
+      const valEl = document.getElementById(id.replace('ctrl-', 'val-'));
+      el.addEventListener('input', () => {
+        const raw = Number(el.value);
+        state[stateKey] = transform ? transform(raw) : raw;
+        if (valEl) valEl.textContent = format(raw);
+        if (mirrorId) {
+          const m = document.getElementById(mirrorId);
+          const mVal = document.getElementById(mirrorId.replace('ctrl-', 'val-'));
+          if (m) m.value = raw;
+          if (mVal) mVal.textContent = format(raw);
+        }
+        renderCanvas();
+      });
+    }
+
+    bindSlider('ctrl-scale', 'scale', (v) => v / 100, (v) => `${v}%`);
+    bindSlider('ctrl-posX', 'posX', null, (v) => `${v}`);
+    bindSlider('ctrl-posY', 'posY', null, (v) => `${v}`);
+    bindSlider('ctrl-overlay', 'overlay', null, (v) => `${v}%`, 'ctrl-overlay2');
+    bindSlider('ctrl-overlay2', 'overlay', null, (v) => `${v}%`, 'ctrl-overlay');
+    bindSlider('ctrl-exposure', 'exposure', null, (v) => (v > 0 ? `+${v}` : `${v}`));
+    bindSlider('ctrl-contrast', 'contrast', null, (v) => (v > 0 ? `+${v}` : `${v}`));
+    bindSlider('ctrl-saturation', 'saturation', null, (v) => (v > 0 ? `+${v}` : `${v}`));
+    bindSlider('ctrl-warmth', 'warmth', null, (v) => (v > 0 ? `+${v}` : `${v}`));
+    bindSlider('ctrl-fade', 'fade', null, (v) => `${v}%`);
+    bindSlider('ctrl-grain', 'grain', null, (v) => `${v}%`);
+    bindSlider('ctrl-vignette', 'vignette', null, (v) => `${v}%`);
+
+    function syncSliders() {
+      document.getElementById('ctrl-scale').value = Math.round(state.scale * 100);
+      document.getElementById('val-scale').textContent = `${Math.round(state.scale * 100)}%`;
+      document.getElementById('ctrl-posX').value = state.posX;
+      document.getElementById('val-posX').textContent = `${state.posX}`;
+      document.getElementById('ctrl-posY').value = state.posY;
+      document.getElementById('val-posY').textContent = `${state.posY}`;
+      document.getElementById('ctrl-overlay').value = state.overlay;
+      document.getElementById('val-overlay').textContent = `${state.overlay}%`;
+      document.getElementById('ctrl-overlay2').value = state.overlay;
+      document.getElementById('val-overlay2').textContent = `${state.overlay}%`;
+      document.getElementById('ctrl-exposure').value = state.exposure;
+      document.getElementById('val-exposure').textContent = state.exposure > 0 ? `+${state.exposure}` : `${state.exposure}`;
+      document.getElementById('ctrl-contrast').value = state.contrast;
+      document.getElementById('val-contrast').textContent = state.contrast > 0 ? `+${state.contrast}` : `${state.contrast}`;
+      document.getElementById('ctrl-saturation').value = state.saturation;
+      document.getElementById('val-saturation').textContent = state.saturation > 0 ? `+${state.saturation}` : `${state.saturation}`;
+      document.getElementById('ctrl-warmth').value = state.warmth;
+      document.getElementById('val-warmth').textContent = state.warmth > 0 ? `+${state.warmth}` : `${state.warmth}`;
+      document.getElementById('ctrl-fade').value = state.fade;
+      document.getElementById('val-fade').textContent = `${state.fade}%`;
+      document.getElementById('ctrl-grain').value = state.grain;
+      document.getElementById('val-grain').textContent = `${state.grain}%`;
+      document.getElementById('ctrl-vignette').value = state.vignette;
+      document.getElementById('val-vignette').textContent = `${state.vignette}%`;
+    }
+
+    // Center Image Button
+    document.getElementById('centerImgBtn').addEventListener('click', () => {
+      state.scale = 1;
+      state.posX = 0;
+      state.posY = 0;
+      syncSliders();
+      renderCanvas();
+    });
+
+    // Quick Reset Button
+    document.getElementById('quickResetBtn').addEventListener('click', () => {
+      state.preset = 'original';
+      state.scale = 1;
+      state.posX = 0;
+      state.posY = 0;
+      state.exposure = 0;
+      state.contrast = 0;
+      state.saturation = 0;
+      state.warmth = 0;
+      state.fade = 0;
+      state.overlay = 25;
+      state.grain = 12;
+      state.vignette = 25;
+      document.querySelectorAll('.preset-card').forEach((c) => c.classList.toggle('active', c.dataset.preset === 'original'));
+      syncSliders();
+      renderCanvas();
+      showToast('Pengaturan foto & preset direset');
+    });
+
+    // Drag / Pan langsung di atas Canvas (Mouse & Touch)
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startPosX = 0;
+    let startPosY = 0;
+
+    function startDrag(clientX, clientY) {
+      isDragging = true;
+      dragStartX = clientX;
+      dragStartY = clientY;
+      startPosX = state.posX;
+      startPosY = state.posY;
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!isDragging) return;
+      const dx = clientX - dragStartX;
+      const dy = clientY - dragStartY;
+      state.posX = Math.max(-100, Math.min(100, Math.round(startPosX + dx * 0.45)));
+      state.posY = Math.max(-100, Math.min(100, Math.round(startPosY + dy * 0.45)));
+      syncSliders();
+      renderCanvas();
+    }
+
+    function endDrag() {
+      isDragging = false;
+    }
+
+    canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (isDragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', endDrag);
+
+    // Input Teks
+    ['header', 'main', 'sub', 'footer'].forEach((key) => {
+      document.getElementById(`txt-${key}`).addEventListener('input', (e) => {
+        state[key] = e.target.value;
+        renderCanvas();
+      });
+    });
+
+    // Pilihan Warna Teks
+    document.querySelectorAll('.color-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach((d) => {
+    // Pilihan Font Teks Utama
+    document.getElementById('font-main-select').addEventListener('change', async (e) => {
+      state.mainFont = e.target.value;
+      await ensureFontLoaded(state.mainFont);
+      renderCanvas();
+    });
+
+    // Pilihan Font Subteks
+    document.getElementById('font-sub-select').addEventListener('change', async (e) => {
+      state.subFont = e.target.value;
+      await ensureFontLoaded(state.subFont);
+      renderCanvas();
+    });
+
+    // Slider Ukuran Teks Utama (50% - 150%)
+    document.getElementById('ctrl-fontScale').addEventListener('input', (e) => {
+      const raw = Number(e.target.value);
+      state.fontScale = raw / 100;
+      document.getElementById('val-fontScale').textContent = `${raw}%`;
+      renderCanvas();
+    });
+
+    // Tombol Export PNG
+    document.getElementById('exportBtn').addEventListener('click', exportPNG);
+    document.getElementById('exportBtnTop').addEventListener('click', exportPNG);
+
+    // Render awal & pastikan Google Fonts sudah termuat
+    window.addEventListener('load', () => {
+      loadCustomPresets();
+      loadCustomFontsFromStorage().then(() => renderCanvas());
+      renderCanvas();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderCanvas());
+      }
+    });
+  </script>
+</body>
+</html>
